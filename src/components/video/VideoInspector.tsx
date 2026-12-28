@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import type { ReactNode } from 'react'
 
 import type { LocalVideoSource, VideoMetadata } from '../../types/video'
@@ -31,32 +32,33 @@ function videoSummary(metadata: VideoMetadata | null): string {
 }
 
 export function VideoInspector({ source, metadata, children }: VideoInspectorProps) {
+  const { language, t } = useLanguage()
   return (
-    <aside className="inspector" aria-label="Workspace inspector">
+    <aside className="inspector" aria-label={t('Workspace inspector')}>
       {children}
 
       <section className="inspector__section inspector__section--disclosure">
-        <DisclosureSection title="Video details" summary={videoSummary(metadata)}>
+        <DisclosureSection title={t('Video details')} summary={t(videoSummary(metadata))}>
           <dl className="property-list">
             <div>
-              <dt>Resolution</dt>
-              <dd>{metadata === null ? 'Reading…' : `${metadata.width} × ${metadata.height} px`}</dd>
+              <dt>{t('Resolution')}</dt>
+              <dd>{metadata === null ? t('Reading…') : `${metadata.width} × ${metadata.height} px`}</dd>
             </div>
             <div>
-              <dt>Duration</dt>
+              <dt>{t('Duration')}</dt>
               <dd>{formatTimestamp(metadata?.duration ?? null)}</dd>
             </div>
             <div>
-              <dt>File size</dt>
+              <dt>{t('File size')}</dt>
               <dd>{formatFileSize(source.size)}</dd>
             </div>
             <div>
-              <dt>Media type</dt>
-              <dd title={source.type}>{source.type}</dd>
+              <dt>{t('Media type')}</dt>
+              <dd title={t(source.type)}>{t(source.type)}</dd>
             </div>
             <div>
-              <dt>Modified</dt>
-              <dd>{new Date(source.lastModified).toLocaleDateString()}</dd>
+              <dt>{t('Modified')}</dt>
+              <dd>{new Date(source.lastModified).toLocaleDateString(language)}</dd>
             </div>
           </dl>
         </DisclosureSection>
@@ -64,22 +66,21 @@ export function VideoInspector({ source, metadata, children }: VideoInspectorPro
 
       <section className="inspector__section inspector__section--disclosure">
         <DisclosureSection
-          title="Advanced timing"
-          summary={`Timestamp-based · ${FALLBACK_FRAME_RATE} fps step fallback`}
+          title={t('Advanced timing')}
+          summary={t('Timestamp-based · {fps} fps step fallback', { fps: FALLBACK_FRAME_RATE })}
         >
           <dl className="property-list">
             <div>
-              <dt>Video position</dt>
-              <dd>Media timestamp</dd>
+              <dt>{t('Video position')}</dt>
+              <dd>{t('Media timestamp')}</dd>
             </div>
             <div>
-              <dt>Frame stepping</dt>
-              <dd>≈ {(1000 / FALLBACK_FRAME_RATE).toFixed(1)} ms per step</dd>
+              <dt>{t('Frame stepping')}</dt>
+              <dd>≈ {(1000 / FALLBACK_FRAME_RATE).toFixed(1)} {t('ms per step')}</dd>
             </div>
           </dl>
           <p className="inspector__note">
-            Frame buttons perform timestamp seeks using a {FALLBACK_FRAME_RATE} fps fallback.
-            Exact adjacent-frame access depends on the source codec and browser decoder and is not guaranteed.
+            {t('Frame buttons perform timestamp seeks using a {fps} fps fallback. Exact adjacent-frame access depends on the source codec and browser decoder and is not guaranteed.', { fps: FALLBACK_FRAME_RATE })}
           </p>
         </DisclosureSection>
       </section>
@@ -87,8 +88,8 @@ export function VideoInspector({ source, metadata, children }: VideoInspectorPro
       <section className="inspector__privacy">
         <ShieldIcon />
         <div>
-          <strong>On-device session</strong>
-          <span>This file has not been uploaded.</span>
+          <strong>{t('On-device session')}</strong>
+          <span>{t('This file has not been uploaded.')}</span>
         </div>
       </section>
     </aside>

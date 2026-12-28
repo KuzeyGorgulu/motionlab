@@ -2,6 +2,10 @@
 
 The original Phase 1–13 plan is complete and culminates in MotionLab v1.0.0. The sequence favored complete vertical slices over parallel unfinished systems; the historical acceptance criteria remain below as a record of the product’s development.
 
+## Post-release internationalization
+
+The interface, public landing pages, SVG graphs and report presentation now support English, Italian and Turkish. Production builds prerender the three public URLs. Existing public page views are opt-in. Workspace product events remain a proposal under the repository's no-telemetry constraint. See [international release notes](INTERNATIONALIZATION.md).
+
 ## Week 1: measurement foundations
 
 ### Phase 1 — Video workspace (complete)

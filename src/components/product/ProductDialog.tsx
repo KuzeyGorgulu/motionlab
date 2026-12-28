@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { useEffect, useRef, type ReactNode } from 'react'
 
 interface ProductDialogProps {
@@ -17,6 +18,7 @@ export function ProductDialog({
   footer,
   onClose,
 }: ProductDialogProps) {
+  const { t } = useLanguage()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export function ProductDialog({
             <h1 id="product-dialog-title">{title}</h1>
           </div>
           <button
-            aria-label={`Close ${title}`}
+            aria-label={t('Close {title}', { title })}
             className="product-dialog__close"
             onClick={onClose}
             type="button"

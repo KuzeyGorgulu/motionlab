@@ -1,3 +1,4 @@
+import { english, type Translate } from '../i18n/translate'
 import type { ProjectVideoReferenceV1 } from './types'
 import type { LocalVideoSource, VideoMetadata } from '../types/video'
 
@@ -10,10 +11,13 @@ export function compareRelinkedVideo(
   expected: ProjectVideoReferenceV1,
   source: LocalVideoSource,
   actual: VideoMetadata,
+  t: Translate = english,
 ): VideoRelinkComparison {
   const differences: string[] = []
   if (source.name !== expected.name) {
-    differences.push(`Filename differs: expected “${expected.name}”, selected “${source.name}”.`)
+    differences.push(t('Filename differs: expected “{expected}”, selected “{actual}”.', {
+      expected: expected.name, actual: source.name,
+    }))
   }
   if (
     expected.width !== undefined &&
@@ -21,7 +25,9 @@ export function compareRelinkedVideo(
     (actual.width !== expected.width || actual.height !== expected.height)
   ) {
     differences.push(
-      `Resolution differs: expected ${expected.width} × ${expected.height}px, selected ${actual.width} × ${actual.height}px.`,
+      t('Resolution differs: expected {expected}, selected {actual}.', {
+        expected: `${expected.width} × ${expected.height}px`, actual: `${actual.width} × ${actual.height}px`,
+      }),
     )
   }
   if (
@@ -31,7 +37,9 @@ export function compareRelinkedVideo(
       Math.max(0.5, expected.duration * 0.02)
   ) {
     differences.push(
-      `Duration differs: expected ${expected.duration.toFixed(2)}s, selected ${actual.duration.toFixed(2)}s.`,
+      t('Duration differs: expected {expected}, selected {actual}.', {
+        expected: `${expected.duration.toFixed(2)}s`, actual: `${actual.duration.toFixed(2)}s`,
+      }),
     )
   }
   return { matches: differences.length === 0, differences }

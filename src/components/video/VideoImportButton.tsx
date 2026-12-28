@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { useRef } from 'react'
 
 import { UploadIcon } from '../Icons'
@@ -13,6 +14,7 @@ export function VideoImportButton({
   label = 'Import video',
   compact = false,
 }: VideoImportButtonProps) {
+  const { t } = useLanguage()
   const inputRef = useRef<HTMLInputElement>(null)
 
   return (
@@ -20,7 +22,7 @@ export function VideoImportButton({
       <input
         ref={inputRef}
         accept="video/*"
-        aria-label="Choose video file"
+        aria-label={t('Choose video file')}
         className="file-input"
         onChange={(event) => {
           const file = event.currentTarget.files?.[0]
@@ -37,7 +39,7 @@ export function VideoImportButton({
         type="button"
       >
         <UploadIcon />
-        {label}
+        {t(label)}
       </button>
     </>
   )

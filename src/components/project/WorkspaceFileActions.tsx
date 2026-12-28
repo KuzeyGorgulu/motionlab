@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { ProjectOpenButton } from './ProjectOpenButton'
 
 interface WorkspaceFileActionsProps {
@@ -19,10 +20,11 @@ export function WorkspaceFileActions({
   onOpenProject,
   onSaveProject,
 }: WorkspaceFileActionsProps) {
+  const { t } = useLanguage()
   return (
     <div className="workspace-file-actions">
       <details className="workspace-action-menu">
-        <summary>Project</summary>
+        <summary>{t('Project')}</summary>
         <div className="workspace-action-menu__panel">
           <ProjectOpenButton
             className="workspace-action-menu__item"
@@ -34,26 +36,26 @@ export function WorkspaceFileActions({
             onClick={onSaveProject}
             type="button"
           >
-            Save project
+            {t('Save project')}
           </button>
         </div>
       </details>
       <details className="workspace-action-menu">
-        <summary>Export</summary>
+        <summary>{t('Export')}</summary>
         <div className="workspace-action-menu__panel">
           <button
             className="workspace-action-menu__item"
             onClick={onExportCsv}
             type="button"
           >
-            CSV data
+            {t('CSV data')}
           </button>
           <button
             className="workspace-action-menu__item"
             onClick={onExportJson}
             type="button"
           >
-            JSON data
+            {t('JSON data')}
           </button>
           <button
             className="workspace-action-menu__item"
@@ -61,7 +63,7 @@ export function WorkspaceFileActions({
             onClick={onExportGraph}
             type="button"
           >
-            Current graph (SVG)
+            {t('Current graph (SVG)')}
           </button>
         </div>
       </details>

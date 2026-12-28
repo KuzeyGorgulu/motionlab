@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import {
   PauseIcon,
   PlayIcon,
@@ -33,14 +34,15 @@ export function TransportControls({
   onStep,
   onPlaybackRateChange,
 }: TransportControlsProps) {
+  const { t } = useLanguage()
   return (
-    <section className="transport" aria-label="Video transport controls">
+    <section className="transport" aria-label={t('Video transport controls')}>
       <div className="timeline-row">
-        <output className="timecode" aria-label="Current timestamp">
+        <output className="timecode" aria-label={t('Current timestamp')}>
           {formatTimestamp(currentTime)}
         </output>
         <input
-          aria-label="Video timeline"
+          aria-label={t('Video timeline')}
           className="timeline"
           disabled={!timelineEnabled}
           max={duration ?? 1}
@@ -50,7 +52,7 @@ export function TransportControls({
           type="range"
           value={timelineEnabled ? Math.min(currentTime, duration ?? 0) : 0}
         />
-        <output className="timecode timecode--duration" aria-label="Total duration">
+        <output className="timecode timecode--duration" aria-label={t('Total duration')}>
           {formatTimestamp(duration)}
         </output>
       </div>
@@ -58,46 +60,46 @@ export function TransportControls({
       <div className="transport__lower">
         <div className="transport__buttons">
           <button
-            aria-label="Step backward by approximately one frame"
+            aria-label={t('Step backward by approximately one frame')}
             className="transport-button"
             disabled={!controlsEnabled}
             onClick={() => onStep(-1)}
-            title="Step backward approximately one frame (Left arrow)"
+            title={t('Step backward approximately one frame (Left arrow)')}
             type="button"
           >
             <StepBackIcon />
           </button>
           <button
-            aria-label={isPlaying ? 'Pause video' : 'Play video'}
+            aria-label={isPlaying ? t('Pause video') : t('Play video')}
             className="transport-button transport-button--primary"
             disabled={!controlsEnabled}
             onClick={() => void onTogglePlayback()}
-            title={isPlaying ? 'Pause (Space)' : 'Play (Space)'}
+            title={isPlaying ? t('Pause (Space)') : t('Play (Space)')}
             type="button"
           >
             {isPlaying ? <PauseIcon /> : <PlayIcon />}
           </button>
           <button
-            aria-label="Step forward by approximately one frame"
+            aria-label={t('Step forward by approximately one frame')}
             className="transport-button"
             disabled={!controlsEnabled}
             onClick={() => onStep(1)}
-            title="Step forward approximately one frame (Right arrow)"
+            title={t('Step forward approximately one frame (Right arrow)')}
             type="button"
           >
             <StepForwardIcon />
           </button>
         </div>
 
-        <div className="transport__status" title="See Advanced timing in the inspector for implementation details">
+        <div className="transport__status" title={t('See Advanced timing in the inspector for implementation details')}>
           <span className="status-dot" aria-hidden="true" />
-          <span>Approximate frame stepping</span>
+          <span>{t('Approximate frame stepping')}</span>
         </div>
 
         <label className="rate-control">
-          <span>Playback</span>
+          <span>{t('Playback')}</span>
           <select
-            aria-label="Playback speed"
+            aria-label={t('Playback speed')}
             disabled={!controlsEnabled}
             onChange={(event) => onPlaybackRateChange(Number(event.currentTarget.value))}
             value={playbackRate}

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { useMemo, useRef, type RefObject } from 'react'
 
 import { useElementSize } from '../../hooks/useElementSize'
@@ -28,6 +29,7 @@ export function VideoStage({
   mediaEvents,
   annotationLayer,
 }: VideoStageProps) {
+  const { t } = useLanguage()
   const stageRef = useRef<HTMLDivElement>(null)
   const stageSize = useElementSize(stageRef)
   const contentRect = useMemo(
@@ -42,7 +44,7 @@ export function VideoStage({
   return (
     <div className="video-stage" ref={stageRef}>
       <video
-        aria-label={`Local video: ${videoName}`}
+        aria-label={t('Local video: {name}', { name: videoName })}
         className="video-stage__video"
         onDurationChange={mediaEvents.onDurationChange}
         onEnded={mediaEvents.onEnded}
@@ -68,13 +70,13 @@ export function VideoStage({
       {metadata === null && mediaError === null && (
         <div className="video-stage__status" role="status">
           <span className="status-spinner" aria-hidden="true" />
-          Reading video metadata…
+          {t('Reading video metadata…')}
         </div>
       )}
       {mediaError !== null && (
         <div className="video-stage__error" role="alert">
-          <strong>Video unavailable</strong>
-          <span>{mediaError}</span>
+          <strong>{t('Video unavailable')}</strong>
+          <span>{t(mediaError)}</span>
         </div>
       )}
     </div>

@@ -79,7 +79,7 @@ Frame-local Point, Line, and Angle annotations remain directly available alongsi
 
 Imported files are represented with browser Object URLs and decoded locally by the browser. MotionLab does not upload source video or derived frames. Explicitly downloaded `.motionlab`, CSV, JSON, and SVG files are generated locally and remain under user control. MotionLab does not persist video in browser storage. Any future feature that would transmit user content requires an explicit product decision and would violate the current architecture.
 
-MotionLab is free to operate: no API keys, metered services, analytics, or required server are part of the product.
+The workspace requires no API keys, paid services, analytics or application server. The public landing page offers optional Vercel page views with consent. The interface supports English, Italian and Turkish. A language change preserves the active experiment, its scientific values and file formats.
 
 ## Measurement assumptions
 

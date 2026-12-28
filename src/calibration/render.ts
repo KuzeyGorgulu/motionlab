@@ -126,6 +126,7 @@ function drawDraft(
   calibration: Calibration | null,
   draft: CalibrationOverlayDraft,
   unit: number,
+  originLabel: string,
 ) {
   const preview = draft.previewPoint
   if (draft.mode === 'scale-points' || draft.mode === 'scale-values') {
@@ -146,7 +147,7 @@ function drawDraft(
       drawHandle(context, b, unit, PREVIEW_COLOR, 'B')
     }
   } else if (draft.mode === 'origin' && preview !== null) {
-    drawHandle(context, preview, unit, PREVIEW_COLOR, 'Origin')
+    drawHandle(context, preview, unit, PREVIEW_COLOR, originLabel)
   } else if (
     draft.mode === 'x-axis' &&
     preview !== null &&
@@ -174,6 +175,7 @@ export function renderCalibrationLayer(
   calibration: Calibration | null,
   draft: CalibrationOverlayDraft | null,
   displayScale: number,
+  originLabel = 'Origin',
 ) {
   const unit = 1 / Math.max(displayScale, 0.01)
   context.save()
@@ -185,7 +187,7 @@ export function renderCalibrationLayer(
     drawOriginAndAxes(context, calibration, unit)
   }
   if (draft !== null) {
-    drawDraft(context, calibration, draft, unit)
+    drawDraft(context, calibration, draft, unit, originLabel)
   }
   context.restore()
 }

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import type { AnnotationTool } from '../../annotations/types'
 import type { TrackingMode } from '../../tracking/types'
 
@@ -33,8 +34,9 @@ export function AnnotationToolbar({
   trackingEnabled,
   onTrackMark,
 }: AnnotationToolbarProps) {
+  const { t } = useLanguage()
   return (
-    <section className="annotation-toolbar" aria-label="Canvas tools">
+    <section className="annotation-toolbar" aria-label={t('Canvas tools')}>
       <div className="annotation-toolbar__tools">
         {TOOLS.map(({ tool, label, shortcut }) => (
           <button
@@ -43,11 +45,11 @@ export function AnnotationToolbar({
             disabled={!enabled}
             key={tool}
             onClick={() => onToolChange(tool)}
-            title={`${label} tool (${shortcut})`}
+            title={t('{label} tool ({shortcut})', { label: t(label), shortcut })}
             type="button"
           >
             <span className={`tool-glyph tool-glyph--${tool}`} aria-hidden="true" />
-            {label}
+            {t(label)}
             <kbd>{shortcut}</kbd>
           </button>
         ))}
@@ -56,46 +58,46 @@ export function AnnotationToolbar({
           className={`tool-button${trackingMode === 'mark' ? ' tool-button--active tool-button--tracking' : ''}`}
           disabled={!enabled || !trackingEnabled}
           onClick={onTrackMark}
-          title="Track Mark mode (T)"
+          title={t('Track Mark mode (T)')}
           type="button"
         >
           <span className="tool-glyph tool-glyph--track" aria-hidden="true" />
-          Track
+          {t('Track')}
           <kbd>T</kbd>
         </button>
       </div>
 
       <p className="annotation-toolbar__hint">
         {trackingMode === 'mark'
-          ? 'Click to mark or replace the active track sample'
+          ? t('Click to mark or replace the active track sample')
           : trackingMode === 'edit'
-            ? 'Drag the active track sample on the current frame'
+            ? t('Drag the active track sample on the current frame')
             : trackingMode === 'seed'
-              ? 'Click the target to seed forward assisted tracking'
+              ? t('Click the target to seed forward assisted tracking')
             : activeTool === 'select'
-          ? 'Select geometry or drag a control point'
+          ? t('Select geometry or drag a control point')
           : activeTool === 'point'
-            ? 'Click to place a point'
+            ? t('Click to place a point')
             : activeTool === 'line'
-              ? 'Click two endpoints · Esc cancels'
-              : 'Click arm, vertex, arm · Esc cancels'}
+              ? t('Click two endpoints · Esc cancels')
+              : t('Click arm, vertex, arm · Esc cancels')}
       </p>
 
       <div className="annotation-toolbar__history">
         <button
-          aria-label="Undo annotation change"
+          aria-label={t('Undo annotation change')}
           disabled={!canUndo}
           onClick={onUndo}
-          title="Undo annotation change (Ctrl/Cmd+Z)"
+          title={t('Undo annotation change (Ctrl/Cmd+Z)')}
           type="button"
         >
           ↶
         </button>
         <button
-          aria-label="Redo annotation change"
+          aria-label={t('Redo annotation change')}
           disabled={!canRedo}
           onClick={onRedo}
-          title="Redo annotation change (Ctrl/Cmd+Shift+Z)"
+          title={t('Redo annotation change (Ctrl/Cmd+Shift+Z)')}
           type="button"
         >
           ↷

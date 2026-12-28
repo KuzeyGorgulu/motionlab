@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { angleBetweenThreePoints } from '../../annotations/measurement'
 import type { Annotation } from '../../annotations/types'
 import {
@@ -44,24 +45,25 @@ export function AnnotationInspector({
   onDelete,
   calibration,
 }: AnnotationInspectorProps) {
+  const { t } = useLanguage()
   const counts: Record<Annotation['type'], number> = { point: 0, line: 0, angle: 0 }
 
   return (
     <section className="inspector__section annotation-inspector">
       <div className="inspector__heading-row">
-        <h2>Current frame annotations</h2>
+        <h2>{t('Current frame annotations')}</h2>
         <span>{annotations.length}</span>
       </div>
       {annotations.length === 0 ? (
         <p className="annotation-list__empty">
-          Choose Point, Line, or Angle and click directly on the paused video.
+          {t('Choose Point, Line, or Angle and click directly on the paused video.')}
         </p>
       ) : (
         <ul className="annotation-list">
           {annotations.map((annotation) => {
             counts[annotation.type] += 1
             const typeName = `${annotation.type[0]!.toUpperCase()}${annotation.type.slice(1)}`
-            const label = `${typeName} ${counts[annotation.type]}`
+            const label = `${t(typeName)} ${counts[annotation.type]}`
             const selected = annotation.id === selectedId
             return (
               <li className={selected ? 'annotation-list__item annotation-list__item--selected' : 'annotation-list__item'} key={annotation.id}>
@@ -74,14 +76,14 @@ export function AnnotationInspector({
                   <span className={`annotation-type-mark annotation-type-mark--${annotation.type}`} aria-hidden="true" />
                   <span>
                     <strong>{label}</strong>
-                    <small>{measurementFor(annotation, calibration)}</small>
+                    <small>{t(measurementFor(annotation, calibration))}</small>
                   </span>
                 </button>
                 <button
-                  aria-label={`Delete ${label}`}
+                  aria-label={t('Delete {label}', { label })}
                   className="annotation-list__delete"
                   onClick={() => onDelete(annotation.id)}
-                  title={`Delete ${label}`}
+                  title={t('Delete {label}', { label })}
                   type="button"
                 >
                   <TrashIcon />
@@ -92,7 +94,7 @@ export function AnnotationInspector({
         </ul>
       )}
       <p className="annotation-inspector__scope">
-        Video coordinates · current video position only
+        {t('Video coordinates · current video position only')}
       </p>
     </section>
   )

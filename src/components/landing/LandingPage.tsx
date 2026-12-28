@@ -1,3 +1,7 @@
+import { InlineMessage } from '../../i18n/InlineMessage'
+import { languages } from '../../i18n/language'
+import { AnalyticsPreference } from './AnalyticsPreference'
+import { useLanguage, LanguageSelector } from '../../i18n/LanguageProvider'
 import assistedTrackingDemo from '../../../docs/assets/assisted-tracking-demo.gif'
 import { MOTIONLAB_GITHUB_URL } from '../../product/version'
 import { ProductDemo } from './ProductDemo'
@@ -43,14 +47,16 @@ interface LandingPageProps {
 }
 
 export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: LandingPageProps) {
+  const { language, t } = useLanguage()
+  const appLink = language === 'en' ? '/app' : '/app?lang=' + language
   return (
     <div className="landing-page">
       <a className="landing-skip-link" href="#main-content">
-        Skip to content
+        {t('Skip to content')}
       </a>
 
       <header className="landing-header">
-        <a className="landing-brand" href="/" aria-label="MotionLab home">
+        <a className="landing-brand" href={languages[language].path} aria-label={t('MotionLab home')}>
           <span className="brand-mark" aria-hidden="true">
             <span className="brand-mark__x" />
             <span className="brand-mark__y" />
@@ -61,11 +67,12 @@ export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: 
           </span>
         </a>
 
-        <nav className="landing-nav" aria-label="Main navigation">
-          <a href="#how-it-works">How it works</a>
-          <a href="#capabilities">Capabilities</a>
-          <a className="landing-nav__cta" href="/app">
-            Open MotionLab
+        <nav className="landing-nav" aria-label={t('Main navigation')}>
+          <a href="#how-it-works">{t('How it works')}</a>
+          <a href="#capabilities">{t('Capabilities')}</a>
+          <LanguageSelector />
+          <a className="landing-nav__cta" href={appLink}>
+            {t('Open MotionLab')}
           </a>
         </nav>
       </header>
@@ -73,19 +80,18 @@ export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: 
       <main id="main-content">
         <section className="landing-hero" aria-labelledby="landing-title">
           <div className="landing-hero__copy">
-            <p className="landing-eyebrow">MotionLab · Video motion analysis</p>
-            <h1 id="landing-title">Turn ordinary videos into measurable physics experiments.</h1>
+            <p className="landing-eyebrow">{t('MotionLab · Video motion analysis')}</p>
+            <h1 id="landing-title">{t('Turn ordinary videos into measurable physics experiments.')}</h1>
             <p className="landing-lede">
-              MotionLab is a local-first browser tool for turning ordinary videos into measurable physics experiments.
+              {t('MotionLab is a local-first browser tool for turning ordinary videos into measurable physics experiments.')}
             </p>
             <p className="landing-supporting-copy">
-              Track objects and analyze position, velocity, acceleration, motion models, and residuals directly in your
-              browser.
+              {t('Track objects and analyze position, velocity, acceleration, motion models, and residuals directly in your browser.')}
             </p>
 
             <div className="landing-actions">
-              <a className="landing-button landing-button--primary" href="/app">
-                Open MotionLab
+              <a className="landing-button landing-button--primary" href={appLink}>
+                {t('Open MotionLab')}
               </a>
               <a
                 className="landing-button landing-button--secondary"
@@ -93,13 +99,13 @@ export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: 
                 target="_blank"
                 rel="noreferrer"
               >
-                View on GitHub
+                {t('View on GitHub')}
               </a>
             </div>
 
-            <ul className="landing-principles" aria-label="MotionLab product principles">
+            <ul className="landing-principles" aria-label={t('MotionLab product principles')}>
               {principles.map((principle) => (
-                <li key={principle}>{principle}</li>
+                <li key={principle}>{t(principle)}</li>
               ))}
             </ul>
           </div>
@@ -108,22 +114,22 @@ export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: 
             <div className="landing-demo__frame">
               <img
                 src={assistedTrackingDemoUrl}
-                alt="MotionLab Assisted Tracking following a target across video frames"
+                alt={t('MotionLab Assisted Tracking following a target across video frames')}
               />
             </div>
             <figcaption>
-              <span>Assisted Tracking</span>
-              Seed a target once, then review frame-by-frame suggestions generated locally in your browser.
+              <span>{t('Assisted Tracking')}</span>
+              {t('Seed a target once, then review frame-by-frame suggestions generated locally in your browser.')}
             </figcaption>
           </figure>
         </section>
 
         <section className="landing-section landing-product-demo" aria-labelledby="product-demo-title">
           <div className="landing-section__intro">
-            <p className="landing-section__label">Product demo</p>
-            <h2 id="product-demo-title">See MotionLab in action</h2>
+            <p className="landing-section__label">{t('Product demo')}</p>
+            <h2 id="product-demo-title">{t('See MotionLab in action')}</h2>
             <p>
-              From calibration and assisted tracking to kinematic analysis and diagnostics — all in the browser.
+              {t('From calibration and assisted tracking to kinematic analysis and diagnostics — all in the browser.')}
             </p>
           </div>
 
@@ -132,8 +138,8 @@ export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: 
 
         <section className="landing-section landing-workflow" id="how-it-works" aria-labelledby="workflow-title">
           <div className="landing-section__intro">
-            <p className="landing-section__label">How it works</p>
-            <h2 id="workflow-title">From video to evidence in four steps.</h2>
+            <p className="landing-section__label">{t('How it works')}</p>
+            <h2 id="workflow-title">{t('From video to evidence in four steps.')}</h2>
           </div>
 
           <ol className="landing-step-list">
@@ -142,8 +148,8 @@ export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: 
                 <span className="landing-step-list__number" aria-hidden="true">
                   {String(index + 1).padStart(2, '0')}
                 </span>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
+                <h3>{t(step.title)}</h3>
+                <p>{t(step.description)}</p>
               </li>
             ))}
           </ol>
@@ -151,10 +157,10 @@ export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: 
 
         <section className="landing-section landing-capabilities" id="capabilities" aria-labelledby="capabilities-title">
           <div className="landing-section__intro">
-            <p className="landing-section__label">Capabilities</p>
-            <h2 id="capabilities-title">A focused toolkit for motion and kinematics.</h2>
+            <p className="landing-section__label">{t('Capabilities')}</p>
+            <h2 id="capabilities-title">{t('A focused toolkit for motion and kinematics.')}</h2>
             <p>
-              Keep observations inspectable from the first marked point through fitted models and scientific exports.
+              {t('Keep observations inspectable from the first marked point through fitted models and scientific exports.')}
             </p>
           </div>
 
@@ -162,7 +168,7 @@ export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: 
             {capabilities.map((capability) => (
               <li key={capability}>
                 <span aria-hidden="true" />
-                {capability}
+                {t(capability)}
               </li>
             ))}
           </ul>
@@ -170,24 +176,24 @@ export function LandingPage({ assistedTrackingDemoUrl = assistedTrackingDemo }: 
 
         <section className="landing-final-cta" aria-labelledby="final-cta-title">
           <div>
-            <p className="landing-section__label">Ready when you are</p>
-            <h2 id="final-cta-title">Your video stays yours.</h2>
-            <p>Open MotionLab, load a local video, and start measuring. No account or upload required.</p>
+            <p className="landing-section__label">{t('Ready when you are')}</p>
+            <h2 id="final-cta-title">{t('Your video stays yours.')}</h2>
+            <p>{t('Open MotionLab, load a local video, and start measuring. No account or upload required.')}</p>
           </div>
-          <a className="landing-button landing-button--primary" href="/app">
-            Open MotionLab
+          <a className="landing-button landing-button--primary" href={appLink}>
+            {t('Open MotionLab')}
           </a>
         </section>
       </main>
 
       <footer className="landing-footer">
-        <span>MotionLab</span>
+        <AnalyticsPreference />
         <div className="landing-footer__meta">
-          <span>Open-source, local-first video motion analysis.</span>
+          <span>{t('Open-source, local-first video motion analysis.')}</span>
           <span className="landing-footer__credit">
-            <span>A</span>
-            <img alt="Qzeybei" src="/qzeybei-logo.png" />
-            <span>production</span>
+            <InlineMessage source="A {element} production">
+              <img alt="Qzeybei" src="/qzeybei-logo.png" />
+            </InlineMessage>
           </span>
         </div>
       </footer>

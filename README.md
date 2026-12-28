@@ -6,7 +6,7 @@
 
 MotionLab is a local-first browser tool for turning ordinary videos into measurable physics experiments. Calibrate a scene, track an object, inspect timestamp-based kinematics, fit simple motion models, review residuals, and assemble a reproducible experiment report—all in the browser.
 
-[Live Demo](https://motionlab-qzeybei.vercel.app/) · [Watch 43s Demo](https://www.youtube.com/watch?v=guZrnA7kIt8) · [v1.0.0 Release](https://github.com/KuzeyGorgulu/motionlab/releases/tag/v1.0.0)
+[Live Demo](https://motionlab.qzeybei.com/) · [Watch 43s Demo](https://www.youtube.com/watch?v=guZrnA7kIt8) · [v1.0.0 Release](https://github.com/KuzeyGorgulu/motionlab/releases/tag/v1.0.0)
 
 No account, backend, API key, telemetry, or video upload is required.
 
@@ -59,7 +59,7 @@ The bundled **Constant-Speed Motion** sample is available from **Try sample** on
 
 ## Quick Start
 
-Use the [live demo](https://motionlab-qzeybei.vercel.app/), choose **Open MotionLab**, then select **Try sample**; or run MotionLab locally with Node.js 20.19 or newer:
+Use the [live demo](https://motionlab.qzeybei.com/), choose **Open MotionLab**, then select **Try sample**; or run MotionLab locally with Node.js 20.19 or newer:
 
 ```bash
 npm install
@@ -104,7 +104,13 @@ Project files never contain the source video, Object URLs, unaccepted Assisted T
 
 Selected videos are read through local browser Object URLs and processed in the browser. MotionLab application code does not upload source videos, derived frames, project data, or reports. `.motionlab` files and standalone reports exclude the original video, and MotionLab requires no account.
 
-The application includes no telemetry or analytics. When using a hosted copy, the hosting provider may retain standard requests for page assets; those requests are separate from the local video and experiment data selected inside MotionLab.
+The analysis workspace has no telemetry. The production landing page offers an optional Vercel Analytics checkbox in its footer. It starts off, and you can withdraw permission there. Hosting providers may retain ordinary asset requests. Videos, frames, measurements and project contents stay on the device.
+
+## Languages
+
+[English](https://motionlab.qzeybei.com/) · [Italiano](https://motionlab.qzeybei.com/it) · [Türkçe](https://motionlab.qzeybei.com/tr)
+
+Choose a language in the header or welcome dialog. A manual choice is saved locally when browser storage is available. Changing language leaves the current experiment open. Scientific CSV, JSON and project files keep their existing formats. See the [international release notes](docs/INTERNATIONALIZATION.md) for language maintenance, search verification and the product analytics proposal.
 
 ## Scientific Limitations
 
@@ -123,7 +129,7 @@ The application includes no telemetry or analytics. When using a hosted copy, th
 - Vitest unit/integration tests
 - Playwright browser workflow tests
 
-MotionLab has no runtime state, charting, numerical, analytics, or backend dependency beyond React.
+The workspace uses React state and local numerical and rendering code. The landing page uses the existing Vercel Analytics package for optional page views.
 
 ## Development
 

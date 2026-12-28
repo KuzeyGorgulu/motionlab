@@ -1,9 +1,12 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
+import { diagnostic } from '../../i18n/translate'
 import type { AssistedSessionState } from '../../assistedTracking/types'
 
 interface AssistedTrackingControlsProps {
   session: AssistedSessionState
   averageProcessingMs: number | null
   hasCurrentSample: boolean
+  durationAvailable: boolean
   onAccept: () => void
   onBeginSeed: () => void
   onCancelSeed: () => void
@@ -26,6 +29,7 @@ export function AssistedTrackingControls({
   session,
   averageProcessingMs,
   hasCurrentSample,
+  durationAvailable,
   onAccept,
   onBeginSeed,
   onCancelSeed,
@@ -33,6 +37,7 @@ export function AssistedTrackingControls({
   onStart,
   onStop,
 }: AssistedTrackingControlsProps) {
+  const { t } = useLanguage()
   const canStart =
     session.status === 'seeded' ||
     (session.status === 'stopped' && session.canResume)
@@ -46,53 +51,59 @@ export function AssistedTrackingControls({
     >
       <summary>
         <span className="assisted-tracking__heading">
-          <strong id="assisted-tracking-title">Assisted tracking</strong>
-          <span>Experimental</span>
+          <strong id="assisted-tracking-title">{t('Assisted tracking')}</strong>
+          <span>{t('Experimental')}</span>
         </span>
-        <small>Seed once, then review local frame-by-frame suggestions.</small>
+        <small>{t('Seed once, then review local frame-by-frame suggestions.')}</small>
       </summary>
       <div className="assisted-tracking__body">
-        <p>Forward-only local template matching. Uncertain video positions are skipped instead of guessed.</p>
+        <p>{t('Forward-only local template matching. Uncertain video positions are skipped instead of guessed.')}</p>
         <p className="assisted-tracking__limitation">
-          May lose fast or visually ambiguous targets. Manual correction and reseeding may be required.
+          {t('May lose fast or visually ambiguous targets. Manual correction and reseeding may be required.')}
         </p>
 
         <div className="assisted-tracking__status" aria-live="polite">
-          <span>Status</span>
-          <strong>{STATUS_LABELS[session.status]}</strong>
-          <span>Direction</span>
-          <strong>Forward</strong>
+          <span>{t('Status')}</span>
+          <strong>{t(STATUS_LABELS[session.status])}</strong>
+          <span>{t('Direction')}</span>
+          <strong>{t('Forward')}</strong>
         </div>
 
         {session.status === 'idle' && (
           <p className="assisted-tracking__message">
-            Pause on the target, seed its measurement point, then start assistance.
+            {t('Pause on the target, seed its measurement point, then start assistance.')}
           </p>
         )}
 
         <div className="assisted-tracking__actions">
           {session.status === 'seed-selecting' ? (
-            <button onClick={onCancelSeed} type="button">Cancel seed</button>
+            <button onClick={onCancelSeed} type="button">{t('Cancel seed')}</button>
           ) : (
             <button disabled={!canSeed} onClick={onBeginSeed} type="button">
-              {hasCurrentSample ? 'Seed current point' : 'Seed target'}
+              {hasCurrentSample ? t('Seed current point') : t('Seed target')}
             </button>
           )}
           {session.status === 'running' ? (
             <button className="calibration-action calibration-action--danger" onClick={onStop} type="button">
-              Stop
+              {t('Stop')}
             </button>
           ) : (
-            <button disabled={!canStart} onClick={onStart} type="button">Start</button>
+            <button disabled={!canStart || !durationAvailable} onClick={onStart} type="button">{t('Start')}</button>
           )}
         </div>
 
+        {!durationAvailable && (
+          <p role="status" className="assisted-tracking__message">
+            {t('The video duration is unavailable. Try playing the video to the end before starting assisted tracking.')}
+          </p>
+        )}
+
         {(session.framesProcessed > 0 || session.latestConfidence !== null) && (
           <dl className="assisted-tracking__metrics">
-            <div><dt>Confidence</dt><dd>{session.latestConfidence?.toFixed(2) ?? '—'}</dd></div>
-            <div><dt>Processed</dt><dd>{session.framesProcessed} frames</dd></div>
-            <div><dt>Elapsed</dt><dd>{(session.elapsedMs / 1000).toFixed(2)} s</dd></div>
-            <div><dt>Average</dt><dd>{averageProcessingMs === null ? '—' : `${averageProcessingMs.toFixed(1)} ms/frame`}</dd></div>
+            <div><dt>{t('Confidence')}</dt><dd>{session.latestConfidence?.toFixed(2) ?? '—'}</dd></div>
+            <div><dt>{t('Processed')}</dt><dd>{session.framesProcessed} {t(session.framesProcessed === 1 ? 'frame' : 'frames')}</dd></div>
+            <div><dt>{t('Elapsed')}</dt><dd>{(session.elapsedMs / 1000).toFixed(2)} s</dd></div>
+            <div><dt>{t('Average')}</dt><dd>{averageProcessingMs === null ? '—' : `${averageProcessingMs.toFixed(1)} ${t('ms/frame')}`}</dd></div>
           </dl>
         )}
 
@@ -101,7 +112,7 @@ export function AssistedTrackingControls({
             className={session.status === 'failed' ? 'assisted-tracking__message assisted-tracking__message--failure' : 'assisted-tracking__message'}
             role={session.status === 'failed' ? 'alert' : 'status'}
           >
-            {session.failureReason}
+            {diagnostic(t, session.failureReason)}
           </p>
         )}
 
@@ -112,9 +123,9 @@ export function AssistedTrackingControls({
               onClick={onAccept}
               type="button"
             >
-              Accept suggestions ({session.suggestions.length})
+              {t('Accept suggestions (')}{session.suggestions.length})
             </button>
-            <button onClick={onDiscard} type="button">Discard</button>
+            <button onClick={onDiscard} type="button">{t('Discard')}</button>
           </div>
         )}
       </div>

@@ -1,3 +1,5 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
+import { diagnostic } from '../../i18n/translate'
 import type {
   AnalysisSource,
   AnalysisSpace,
@@ -81,27 +83,28 @@ export function AnalysisPanel({
   onViewChange,
   onWindowChange,
 }: AnalysisPanelProps) {
+  const { t } = useLanguage()
   const panelBodyId = 'motion-analysis-panel-body'
 
   return (
     <section
       className={expanded ? 'analysis-dock analysis-dock--expanded' : 'analysis-dock'}
-      aria-label="Motion analysis"
+      aria-label={t('Motion analysis')}
     >
       <header className="analysis-dock__header">
         <div className="analysis-dock__identity">
-          <span className="analysis-dock__eyebrow">Analysis</span>
-          <strong>{track?.name ?? 'No active track'}</strong>
+          <span className="analysis-dock__eyebrow">{t('Analysis')}</span>
+          <strong>{track?.name ?? t('No active track')}</strong>
           {analysis !== null && (
             <small>
-              {analysis.samples.length} valid samples · {group?.unit ?? analysis.positionUnit}
+              {analysis.samples.length} {t(analysis.samples.length === 1 ? 'valid sample ·' : 'valid samples ·')} {group?.unit ?? analysis.positionUnit}
             </small>
           )}
         </div>
         <span
           className={analysisSpace === 'world' ? 'analysis-space analysis-space--world' : 'analysis-space'}
         >
-          {analysisSpace ?? 'idle'}
+          {t(analysisSpace ?? 'idle')}
         </span>
         <button
           aria-controls={panelBodyId}
@@ -111,7 +114,7 @@ export function AnalysisPanel({
           type="button"
         >
           <span aria-hidden="true">{expanded ? '▾' : '▴'}</span>
-          {expanded ? 'Collapse' : 'Expand'}
+          {expanded ? t('Collapse') : t('Expand')}
         </button>
       </header>
 
@@ -119,18 +122,18 @@ export function AnalysisPanel({
         <div className="analysis-dock__body" id={panelBodyId}>
           {track === null ? (
             <div className="analysis-dock__empty">
-              <strong>No motion data yet</strong>
-              <span>Create a track in Tracking, then mark the object across several video positions.</span>
+              <strong>{t('No motion data yet')}</strong>
+              <span>{t('Create a track in Tracking, then mark the object across several video positions.')}</span>
             </div>
           ) : track.samples.length === 0 ? (
             <div className="analysis-dock__empty">
-              <strong>No measurements to graph</strong>
-              <span>Choose Mark point in Tracking and place the object on the paused video.</span>
+              <strong>{t('No measurements to graph')}</strong>
+              <span>{t('Choose Mark point in Tracking and place the object on the paused video.')}</span>
             </div>
           ) : (
             <>
               <div className="analysis-controls">
-                <div className="analysis-view-tabs" aria-label="Analysis view" role="group">
+                <div className="analysis-view-tabs" aria-label={t('Analysis view')} role="group">
                   {(['motion', 'residuals'] as const).map((option) => (
                     <button
                       aria-pressed={view === option}
@@ -139,12 +142,12 @@ export function AnalysisPanel({
                       onClick={() => onViewChange(option)}
                       type="button"
                     >
-                      {option === 'motion' ? 'Motion' : 'Residuals'}
+                      {option === 'motion' ? t('Motion') : t('Residuals')}
                     </button>
                   ))}
                 </div>
                 {view === 'motion' ? (
-                  <div className="kinematics-series-tabs" aria-label="Visualization quantity">
+                  <div className="kinematics-series-tabs" aria-label={t('Visualization quantity')}>
                     {MODES.map((option) => (
                       <button
                         aria-pressed={mode === option.key}
@@ -153,12 +156,12 @@ export function AnalysisPanel({
                         onClick={() => onModeChange(option.key)}
                         type="button"
                       >
-                        {option.label}
+                        {t(option.label)}
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <div className="kinematics-series-tabs" aria-label="Residual quantity">
+                  <div className="kinematics-series-tabs" aria-label={t('Residual quantity')}>
                     {RESIDUAL_MODES.map((option) => (
                       <button
                         aria-pressed={residualMode === option.key}
@@ -167,37 +170,37 @@ export function AnalysisPanel({
                         onClick={() => onResidualModeChange(option.key)}
                         type="button"
                       >
-                        {option.label}
+                        {t(option.label)}
                       </button>
                     ))}
                   </div>
                 )}
                 <div className="analysis-controls__row">
-                  <div className="analysis-control-group" aria-label="Analysis data source" role="group">
-                    <span>Data</span>
+                  <div className="analysis-control-group" aria-label={t('Analysis data source')} role="group">
+                    <span>{t('Data')}</span>
                     {(['raw', 'smoothed'] as const).map((source) => (
                       <button
                         aria-pressed={analysisSource.type === source}
                         key={source}
                         onClick={() => onAnalysisSourceChange(source)}
                         title={source === 'raw'
-                          ? 'Use the confirmed measurements exactly as recorded'
-                          : 'Reduce measurement noise without changing recorded points'}
+                          ? t('Use the confirmed measurements exactly as recorded')
+                          : t('Reduce measurement noise without changing recorded points')}
                         type="button"
                       >
-                        {source === 'raw' ? 'Raw' : 'Smoothed'}
+                        {source === 'raw' ? t('Raw') : t('Smoothed')}
                       </button>
                     ))}
                   </div>
                   {analysisSource.type === 'smoothed' && (
-                    <div className="analysis-control-group" aria-label="Smoothing window" role="group">
-                      <span>Window</span>
+                    <div className="analysis-control-group" aria-label={t('Smoothing window')} role="group">
+                      <span>{t('Window')}</span>
                       {WINDOWS.map((windowSize) => (
                         <button
                           aria-pressed={analysisSource.windowSize === windowSize}
                           key={windowSize}
                           onClick={() => onWindowChange(windowSize)}
-                          title={`Use ${windowSize} nearby measurements for local smoothing`}
+                          title={t('Use {count} nearby measurements for local smoothing', { count: windowSize })}
                           type="button"
                         >
                           {windowSize}
@@ -205,53 +208,53 @@ export function AnalysisPanel({
                       ))}
                     </div>
                   )}
-                  <div className="analysis-control-group analysis-control-group--model" aria-label="Motion model" role="group">
-                    <span>Model</span>
+                  <div className="analysis-control-group analysis-control-group--model" aria-label={t('Motion model')} role="group">
+                    <span>{t('Model')}</span>
                     {MODELS.map((option) => (
                       <button
                         aria-pressed={model === option.key}
                         key={option.key}
                         onClick={() => onModelChange(option.key)}
                         title={option.key === 'none'
-                          ? 'Show measurements without a fitted motion model'
+                          ? t('Show measurements without a fitted motion model')
                           : option.key === 'constant-velocity'
-                            ? 'Fit motion with steady velocity over time'
-                            : 'Fit motion with steady acceleration over time'}
+                            ? t('Fit motion with steady velocity over time')
+                            : t('Fit motion with steady acceleration over time')}
                         type="button"
                       >
-                        {option.label}
+                        {t(option.label)}
                       </button>
                     ))}
                   </div>
                 </div>
                 {analysisSource.type === 'smoothed' && (
                   <p className="analysis-controls__note">
-                    Smoothing fits a local quadratic to measured samples. Raw observations are never changed.
+                    {t('Smoothing fits a local quadratic to measured samples. Raw observations are never changed.')}
                   </p>
                 )}
               </div>
               {analysisError !== null ? (
                 <div className="kinematics-graph">
                   <div className="kinematics-graph__empty" role="status">
-                    <strong>Smoothed analysis unavailable</strong>
-                    <span>{analysisError}</span>
-                    <small>Switch to Raw to inspect the confirmed observations.</small>
+                    <strong>{t('Smoothed analysis unavailable')}</strong>
+                    <span>{t(analysisError)}</span>
+                    <small>{t('Switch to Raw to inspect the confirmed observations.')}</small>
                   </div>
                 </div>
               ) : view === 'residuals' && model === 'none' ? (
                 <div className="kinematics-graph">
                   <div className="kinematics-graph__empty" role="status">
-                    <strong>Select a motion model</strong>
-                    <span>Choose constant velocity or constant acceleration to inspect fit residuals.</span>
-                    <small>Residuals compare the selected fit source with its model prediction.</small>
+                    <strong>{t('Select a motion model')}</strong>
+                    <span>{t('Choose constant velocity or constant acceleration to inspect fit residuals.')}</span>
+                    <small>{t('Residuals compare the selected fit source with its model prediction.')}</small>
                   </div>
                 </div>
               ) : view === 'residuals' && group === null ? (
                 <div className="kinematics-graph">
                   <div className="kinematics-graph__empty" role="status">
-                    <strong>Fit diagnostics unavailable</strong>
-                    <span>{modelFitError ?? 'The selected model could not be evaluated safely.'}</span>
-                    <small>Raw tracking and motion analysis remain available.</small>
+                    <strong>{t('Fit diagnostics unavailable')}</strong>
+                    <span>{diagnostic(t, modelFitError ?? 'The selected model could not be evaluated safely.')}</span>
+                    <small>{t('Raw tracking and motion analysis remain available.')}</small>
                   </div>
                 </div>
               ) : group !== null ? (

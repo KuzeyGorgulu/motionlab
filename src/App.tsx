@@ -1,3 +1,4 @@
+import { useLanguage, LanguageSelector } from './i18n/LanguageProvider'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { EmptyWorkspace } from './components/EmptyWorkspace'
@@ -31,6 +32,7 @@ function keyboardTargetIsInteractive(target: EventTarget | null): boolean {
 }
 
 export default function App() {
+  const { t } = useLanguage()
   const { source, importError, loadVideo, clearVideo } = useLocalVideoSource()
   const [assistedTrackingNoticeAcknowledged, setAssistedTrackingNoticeAcknowledged] =
     useState(false)
@@ -45,8 +47,8 @@ export default function App() {
 
   const confirmDiscard = useCallback(() =>
     !hasProjectDataRef.current || window.confirm(
-      'This will replace the current experiment and discard unsaved work. Continue?',
-    ), [])
+      t('This will replace the current experiment and discard unsaved work. Continue?'),
+    ), [t])
 
   const handleProjectDataPresenceChange = useCallback((hasData: boolean) => {
     hasProjectDataRef.current = hasData
@@ -153,26 +155,27 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="brand" aria-label="MotionLab home">
+        <div className="brand" aria-label={t('MotionLab home')}>
           <span className="brand-mark" aria-hidden="true">
             <i className="brand-mark__x" />
             <i className="brand-mark__y" />
             <i className="brand-mark__point" />
           </span>
           <span>Motion<span>Lab</span></span>
-          <small>Video mechanics</small>
+          <small>{t('Video mechanics')}</small>
         </div>
         <div className="app-header__actions">
           <div className="local-status">
             <ShieldIcon />
-            <span><strong>Local session</strong> · Video stays on this device</span>
+            <span><strong>{t('Local session')}</strong> {t('· Video stays on this device')}</span>
           </div>
+          <LanguageSelector />
           <button
             className="header-help"
             onClick={() => setHelpTopic('overview')}
             type="button"
           >
-            Help <kbd>?</kbd>
+            {t('Help')} <kbd>?</kbd>
           </button>
         </div>
       </header>
