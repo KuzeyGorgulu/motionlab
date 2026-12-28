@@ -1,9 +1,12 @@
 import type { Language } from './language'
 import it from './it.json'
 import tr from './tr.json'
+import de from './de.json'
+import fr from './fr.json'
+import es from './es.json'
 
 // English source messages are the fallback. Never look up user-entered text.
-const catalogs: Record<Language, Readonly<Record<string, string>>> = { en: {}, it, tr }
+const catalogs: Record<Language, Readonly<Record<string, string>>> = { en: {}, it, tr, de, fr, es }
 type Values = Readonly<Record<string, string | number>>
 export type Translate = (source: string, values?: Values) => string
 

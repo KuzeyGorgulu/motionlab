@@ -2,6 +2,7 @@ import { useLanguage } from '../../i18n/LanguageProvider'
 import {
   useMemo,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent,
@@ -127,6 +128,7 @@ export function KinematicsGraph({
 }: KinematicsGraphProps) {
   const { language, t } = useLanguage()
   const plotRef = useRef<HTMLDivElement>(null)
+  const axisRef = useRef<SVGTextElement>(null)
   const [cursorTime, setCursorTime] = useState<number | null>(null)
   const measuredSize = useElementSize(plotRef)
   const width = measuredSize.width > 0 ? measuredSize.width : FALLBACK_WIDTH
@@ -143,6 +145,21 @@ export function KinematicsGraph({
   useEffect(() => {
     setCursorTime(null)
   }, [group])
+
+  const axisTitle = `${t(group.axisLabel)} (${group.unit})`
+  const axisCenter = layout && (layout.plot.top + layout.plot.bottom) / 2
+  useLayoutEffect(() => {
+    const title = axisRef.current
+    if (!title || axisCenter === null) return
+    // The plot has more padding below than above. Use that space for long
+    // translations before fitting the label to the full SVG height.
+    title.removeAttribute('textLength')
+    const length = title.getComputedTextLength()
+    const available = Math.max(1, height - 4)
+    const clipped = length / 2 > axisCenter - 2
+    title.setAttribute('x', String(clipped ? axisCenter - height / 2 : 0))
+    if (length > available) title.setAttribute('textLength', String(available))
+  }, [axisCenter, axisTitle, height])
 
   if (layout === null) {
     return (
@@ -335,9 +352,11 @@ export function KinematicsGraph({
             <text
               className="kinematics-graph__axis-title"
               textAnchor="middle"
-              transform={`translate(17 ${(layout.plot.top + layout.plot.bottom) / 2}) rotate(-90)`}
+              ref={axisRef}
+              lengthAdjust="spacingAndGlyphs"
+              transform={`translate(17 ${axisCenter}) rotate(-90)`}
             >
-              {t(group.axisLabel)} ({group.unit})
+              {axisTitle}
             </text>
             {playheadX !== null && (
               <>

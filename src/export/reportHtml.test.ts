@@ -69,6 +69,9 @@ describe('standalone experiment report HTML', () => {
     for (const [language, heading, axis, velocity] of [
       ['it', 'Riepilogo delle misure', 'Tempo (s)', 'Velocità costante'],
       ['tr', 'Ölçüm özeti', 'Zaman (s)', 'Sabit hız'],
+      ['de', 'Messübersicht', 'Zeit (s)', 'Konstante Geschwindigkeit'],
+      ['fr', 'Résumé des mesures', 'Temps (s)', 'Vitesse constante'],
+      ['es', 'Resumen de mediciones', 'Tiempo (s)', 'Velocidad constante'],
     ] as const) {
       const result = createExperimentReportHtml(fixture, language)
       if (!result.ok) throw new Error(result.message)

@@ -14,22 +14,22 @@ The main risks are remounting the workspace, stale translated errors, changing d
 
 React context sits above the existing application. It passes down a stable translation function for the selected language. No locale is part of a React workspace key. English source strings double as fallback messages, so a missing translation displays English. Named placeholders allow reordering and are substituted once. Inline elements use React children. No translated HTML is executed.
 
-I evaluated react-i18next for namespaces, asynchronous catalogs, plural forms and detection. These three locales fit in two small JSON catalogs. Direct lookup also works in the existing build-time renderer and pure export functions without another runtime, global language instance or hydration loading state. Both catalogs are shipped together in a cacheable chunk of about 36 kB gzip for immediate switching. Revisit lazy loading and a fuller pluralization library if the locale set grows.
+The five JSON catalogs each contain 745 translations of the English source messages. They ship together in a cacheable chunk of about 92 kB gzip for immediate switching. The same direct lookup works in the build-time renderer and export functions.
 
-- On / and /app, an explicit selector preference wins over the ordered browser language list. Regional tags use the base language. English is the final fallback. A direct /it or /tr link chooses that version for the visit. Localized links to /app carry a lang query parameter. Only a manual choice writes motionlab.language.v1. Browser storage failures leave the selector usable. A root visit hydrates the English HTML before switching, so a brief English render is possible.
+- On / and /app, an explicit selector preference wins over the ordered browser language list. Regional tags use the base language. English is the final fallback. A direct /it, /tr, /de, /fr or /es link chooses that version for the visit. Localized links to /app carry a lang query parameter. Only a manual choice writes motionlab.language.v1. Browser storage failures leave the selector usable. A root visit hydrates the English HTML before switching, so a brief English render is possible.
 - Landing copy, navigation, onboarding, help and examples, dialogs, video controls, project relinking, calibration, annotations, tracking, assistance, model fits, diagnostics, graphs, reports, downloads, errors and accessible descriptions are localized. Machine symbols, units, timestamps, numeric strings, keyboard chords, names, entered report text and bundled project data stay intact. Existing demonstration media remain in their original language.
 - Data files use the same v1 parser and raw export code. The visible report, print content, embedded and standalone SVG, and offline HTML use the selected language. No translated data is stored in annotations or measurements. Some pre-existing numeric error strings are recognized in src/i18n/translate.ts. Update those tests if the source diagnostics change.
 - The bundled recorder-generated WebM can expose an indefinite duration until playback reaches the end. A localized hint explains why assisted Start is unavailable. Once duration is known, seek to a confirmed point to seed the tracker. Frame stepping remains approximate.
 
 ## Search and hosting
 
-The public HTML at /, /it and /tr has translated visible content, title, description, lang, Open Graph fields, self-canonical URLs and reciprocal alternates including x-default. The build uses the production domain supplied for this release. Static output serves crawlers and link previews without requiring them to run React. Language switches update the address with replaceState and retain the query and fragment. The shared /app shell is noindex,follow and excluded from the sitemap. It is crawlable so the robots directive can be read. Its title and description change on the client. Keep that shell and its bookmarks independent of the public entry pages.
+The public HTML at /, /it, /tr, /de, /fr and /es has translated visible content, title, description, lang, Open Graph fields, self-canonical URLs and reciprocal alternates including x-default. The build uses the production domain supplied for this release. Static output serves crawlers and link previews without requiring them to run React. Language switches update the address with replaceState and retain the query and fragment. The shared /app shell is noindex,follow and excluded from the sitemap. It is crawlable so the robots directive can be read. Its title and description change on the client. Keep that shell and its bookmarks independent of the public entry pages.
 
 No new environment variables, credentials, framework, backend or dependency are required. Run the normal build and serve dist using vercel.json. Other hosts must resolve the localized and app paths to their corresponding index.html files. Before changing domains, update the production origin in src/i18n/metadata.ts, the live URL in src/product/version.ts and the documentation and tests.
 
 After a separately approved deployment, the site owner can complete the following checks.
 
-1. Verify that the three public URLs return successful localized HTML without redirects to another language. Check /app, /robots.txt and /sitemap.xml. Use [Google’s localized page guidance](https://developers.google.com/search/docs/specialty/international/localized-versions) to validate reciprocal links.
+1. Verify that the six public URLs return successful localized HTML without redirects to another language. Check /app, /robots.txt and /sitemap.xml. Use [Google’s localized page guidance](https://developers.google.com/search/docs/specialty/international/localized-versions) to validate reciprocal links.
 2. Add motionlab.qzeybei.com as a domain property in [Google Search Console](https://support.google.com/webmasters/answer/9008080). Publish the exact DNS TXT value issued by Google, verify ownership and leave the record in place. Submit https://motionlab.qzeybei.com/sitemap.xml and inspect each canonical URL.
 3. In [Bing Webmaster Tools](https://www.bing.com/webmasters/help/add-and-verify-site-12184f8b), import the verified Search Console property or complete Bing’s ownership challenge. Confirm the sitemap is present and inspect the same URLs. Search engine inclusion and rankings are outside the build.
 
@@ -61,7 +61,7 @@ There is no definitive manual tracking finish action. Export generation cannot e
 2. Import the catalog and register it in src/i18n/translate.ts. Add the language to the parity and browser test cases. Add direct and trailing-slash rewrites in vercel.json. The selector, Vite routing, build loop, sitemap and alternate links use the language registry.
 3. Check a production preview, including no-script public HTML, accessibility names, long errors, small screens, exported graphs, reports and scientific data. Run npm test, npm run typecheck, npm run build, npm run test:e2e and git diff --check. Have a fluent physics educator review terminology before release.
 
-## Verification after implementation
+## Original three-language release verification
 
 The Italian and Turkish catalogs each have 745 entries. The English messages are the source. No dependencies were added. On this Windows machine, npm.cmd was used because PowerShell blocks npm.ps1. Vite and Chromium verification ran outside the filesystem sandbox after esbuild could not resolve vite.config.ts inside it.
 
@@ -75,7 +75,7 @@ The Italian and Turkish catalogs each have 745 entries. The English messages are
 
 New tests cover catalog parity, placeholders and fallback, language priority and blocked storage, server HTML, hydration, search metadata, five viewport widths from 320 to 1440 pixels, playback and media identity, decimal calibration updates, stable fit output, CSV units, localized HTML and SVG, assisted suggestion acceptance and undo, consent, browser privacy signals and the proposed event sink. Existing tests cover manual tracking, project relinking, scientific calculations and export compatibility. The browser suite uses Chromium and synthetic local footage. Other browser engines, fluent educator review, hosted rewrites, real analytics ingestion and indexing remain unverified. No deployment or remote changes were performed.
 
-## Files in this change
+## Files in the original three-language release
 
 ### Added
 

@@ -7,6 +7,9 @@ const locales = [
   ['en', '/', 'Turn ordinary videos', 'Language', 'Open MotionLab'],
   ['it', '/it', 'Trasforma i tuoi video', 'Lingua', 'Apri MotionLab'],
   ['tr', '/tr', 'Videolarınızla fizik', 'Dil', 'MotionLab’i aç'],
+  ['de', '/de', 'Miss Bewegung in deinen Videos', 'Sprache', 'MotionLab öffnen'],
+  ['fr', '/fr', 'Transformez vos vidéos', 'Langue', 'Ouvrir MotionLab'],
+  ['es', '/es', 'Convierte videos cotidianos', 'Idioma', 'Abrir MotionLab'],
 ] as const
 
 async function verifyWidths(page: Page) {
@@ -14,11 +17,20 @@ async function verifyWidths(page: Page) {
     await page.setViewportSize({ width, height: width === 1024 ? 720 : 900 })
     await expect.poll(() => page.evaluate(() => {
       const overflow = Array.from(document.querySelectorAll<HTMLElement>(
-        'button, .app-header, .landing-header, .workspace-bar, .analysis-controls, .inspector, dialog[open]',
+        'button, .app-header, .landing-header, #landing-title, .workspace-bar, .analysis-controls, ' +
+        '.inspector, .inspector-disclosure summary span, dialog[open], .onboarding-progress__step',
       )).filter(element => element.clientWidth > 0 && element.scrollWidth > element.clientWidth + 1)
+      const clippedAxes = Array.from(document.querySelectorAll<SVGTextElement>(
+        '.kinematics-graph__axis-title',
+      )).filter(element => {
+        const box = element.getBoundingClientRect()
+        const svg = element.ownerSVGElement!.getBoundingClientRect()
+        return box.top < svg.top - 1 || box.bottom > svg.bottom + 1
+      })
       return [
         document.documentElement.scrollWidth - document.documentElement.clientWidth,
         ...overflow.map(element => element.className || element.tagName),
+        ...clippedAxes.map(element => element.textContent),
       ]
     }), { message: 'Overflow at ' + width }).toEqual([0])
   }
@@ -26,6 +38,9 @@ async function verifyWidths(page: Page) {
 
 test('public documents have static localized content and reciprocal discovery links', async ({ request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap.match(/<loc>/g)).toHaveLength(locales.length)
+  const titles = new Set<string>()
+  const descriptions = new Set<string>()
   expect(sitemap).not.toContain('/app')
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: ' + origin + '/sitemap.xml')
   for (const [language, path, heading] of locales) {
@@ -34,12 +49,24 @@ test('public documents have static localized content and reciprocal discovery li
     expect(html).toContain('<h1 id="landing-title">' + heading)
     expect(html).toContain('rel="canonical" href="' + origin + path + '"')
     expect(html).toContain('property="og:url" content="' + origin + path + '"')
-    expect(html).toContain('hreflang="x-default"')
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1] ?? ''
+    const description = html.match(/<meta name="description" content="([^"]+)"/)?.[1] ?? ''
+    expect(title).toContain('MotionLab')
+    expect(description).toContain('MotionLab')
+    titles.add(title)
+    descriptions.add(description)
+    expect(html).toContain('property="og:title" content="' + title + '"')
+    expect(html).toContain('property="og:description" content="' + description + '"')
+    const region = language === 'en' ? 'US' : language.toUpperCase()
+    expect(html).toContain('property="og:locale" content="' + language + '_' + region + '"')
+    expect(html).toContain('hreflang="x-default" href="' + origin + '/"')
     for (const [other, url] of locales) {
       expect(html).toContain('hreflang="' + other + '" href="' + origin + url + '"')
     }
     expect(sitemap).toContain('<loc>' + origin + path + '</loc>')
   }
+  expect(titles.size).toBe(locales.length)
+  expect(descriptions.size).toBe(locales.length)
   expect(await (await request.get('/app/')).text()).toContain('noindex,follow')
 })
 
@@ -52,7 +79,9 @@ for (const [language, path, heading, label, open] of locales) {
     })
     await page.goto(path)
     await expect(page.getByRole('heading', { name: new RegExp(heading) })).toBeVisible()
-    await expect(page.getByRole('combobox', { name: label })).toHaveValue(language)
+    const selector = page.getByRole('combobox', { name: label })
+    await expect(selector).toHaveValue(language)
+    await expect(selector.locator('option')).toHaveText(['English', 'Italiano', 'Türkçe', 'Deutsch', 'Français', 'Español'])
     await verifyWidths(page)
     await page.getByRole('link', { name: open }).first().click()
     await expect(page.getByRole('dialog')).toBeVisible()
@@ -63,6 +92,10 @@ for (const [language, path, heading, label, open] of locales) {
     await expect(page.locator('.kinematics-graph__plot svg')).toBeVisible()
     await page.locator('.analysis-control-group button').nth(1).click()
     await page.locator('.analysis-control-group--model button').nth(1).click()
+    await verifyWidths(page)
+    await page.locator('.kinematics-series-tabs button').nth(2).click()
+    await verifyWidths(page)
+    await page.locator('.analysis-view-tabs button').last().click()
     await verifyWidths(page)
     await page.locator('.workspace-view-switcher button').last().click()
     await expect(page.locator('.report-document')).toBeVisible()
@@ -93,8 +126,27 @@ test.describe('automatic and explicit preferences', () => {
   })
 })
 
+for (const [tag, detected, manual] of [['de-AT', 'de', 'es'], ['fr-CA', 'fr', 'de'], ['es-MX', 'es', 'fr']] as const) {
+  test('detects ' + tag + ' and persists a different language across pages', async ({ browser }) => {
+    const page = await browser.newPage({ locale: tag })
+    try {
+      await page.goto('/')
+      await expect(page.locator('html')).toHaveAttribute('lang', detected)
+      await expect(page).toHaveURL(new RegExp('/' + detected + '$'))
+      await page.locator('.language-selector').selectOption(manual)
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', origin + '/' + manual)
+      await page.goto('/app')
+      await expect(page.getByRole('dialog').locator('.language-selector')).toHaveValue(manual)
+      await page.goto('/')
+      await expect(page.locator('html')).toHaveAttribute('lang', manual)
+    } finally {
+      await page.close()
+    }
+  })
+}
+
 test('unsupported languages and blocked storage allow an in-memory choice', async ({ browser }) => {
-  const page = await browser.newPage({ locale: 'fr-FR' })
+  const page = await browser.newPage({ locale: 'nl-NL' })
   try {
     await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
       get() { throw new Error('Storage blocked') },
@@ -137,6 +189,20 @@ test('language changes preserve the active media, numerical controls, fit, and r
   await expect(page.locator('.kinematics-graph svg')).toContainText('Tempo (s)')
   await expect(page.getByLabel('Nome nuova traccia')).toHaveValue('Speed')
   await expect(distance).toHaveValue('2.75')
+  for (const [language, samples, axis, trackName] of [
+    ['de', '9 gültige Messpunkte', 'Zeit (s)', 'Name der neuen Spur'],
+    ['fr', '9 points valides', 'Temps (s)', 'Nom de la nouvelle trajectoire'],
+    ['es', '9 muestras válidas', 'Tiempo (s)', 'Nombre de la nueva trayectoria'],
+  ] as const) {
+    await selector.selectOption(language)
+    await expect(page.locator('.analysis-dock')).toContainText(samples)
+    await expect(page.locator('.kinematics-graph svg')).toContainText(axis)
+    await expect(page.getByLabel(trackName)).toHaveValue('Speed')
+    await expect(distance).toHaveValue('2.75')
+    await expect(fit).toHaveText(before)
+    await expect(video).toHaveAttribute('src', url!)
+    expect(await video.evaluate((node: HTMLVideoElement) => node.currentTime)).toBe(pausedAt)
+  }
   await selector.selectOption('tr')
   await expect(page.locator('.analysis-dock')).toContainText('9 geçerli örnek')
   await expect(page.locator('.kinematics-graph svg')).toContainText('Zaman (s)')
