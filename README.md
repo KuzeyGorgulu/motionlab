@@ -108,7 +108,7 @@ The analysis workspace has no telemetry. The production landing page offers an o
 
 ## Languages
 
-[English](https://motionlab.qzeybei.com/) · [Italiano](https://motionlab.qzeybei.com/it) · [Türkçe](https://motionlab.qzeybei.com/tr)
+[English](https://motionlab.qzeybei.com/) · [Italiano](https://motionlab.qzeybei.com/it) · [Türkçe](https://motionlab.qzeybei.com/tr) · [Deutsch](https://motionlab.qzeybei.com/de) · [Français](https://motionlab.qzeybei.com/fr) · [Español](https://motionlab.qzeybei.com/es)
 
 Choose a language in the header or welcome dialog. A manual choice is saved locally when browser storage is available. Changing language leaves the current experiment open. Scientific CSV, JSON and project files keep their existing formats. See the [international release notes](docs/INTERNATIONALIZATION.md) for language maintenance, search verification and the product analytics proposal.
 

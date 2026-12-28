@@ -4,6 +4,12 @@
     { "source": "/it/", "destination": "/it/index.html" },
     { "source": "/tr", "destination": "/tr/index.html" },
     { "source": "/tr/", "destination": "/tr/index.html" },
+    { "source": "/de", "destination": "/de/index.html" },
+    { "source": "/de/", "destination": "/de/index.html" },
+    { "source": "/fr", "destination": "/fr/index.html" },
+    { "source": "/fr/", "destination": "/fr/index.html" },
+    { "source": "/es", "destination": "/es/index.html" },
+    { "source": "/es/", "destination": "/es/index.html" },
     {
       "source": "/app",
       "destination": "/app/index.html"

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import italian from './it.json'
 import turkish from './tr.json'
+import german from './de.json'
+import french from './fr.json'
+import spanish from './es.json'
 import { isLanguage, pathLanguage, preferredLanguage } from './language'
 import { diagnostic, translator } from './translate'
 import { metadata } from './metadata'
@@ -9,9 +12,9 @@ describe('interface language', () => {
   it('honors explicit choices, regional tags and ordered browser fallbacks', () => {
     expect(preferredLanguage('en', ['it-IT'])).toBe('en')
     expect(preferredLanguage('tr', ['en-US'])).toBe('tr')
-    expect(preferredLanguage('corrupt', ['de', 'IT-ch'])).toBe('it')
+    expect(preferredLanguage('corrupt', ['nl', 'IT-ch'])).toBe('it')
     expect(preferredLanguage(null, ['tr-TR'])).toBe('tr')
-    expect(preferredLanguage(null, ['de-DE', 'fr'])).toBe('en')
+    expect(preferredLanguage(null, ['nl-NL', 'ja'])).toBe('en')
     expect(preferredLanguage(null, [])).toBe('en')
     expect(isLanguage('constructor')).toBe(false)
     expect(pathLanguage('/it/')).toBe('it')
@@ -21,13 +24,23 @@ describe('interface language', () => {
 
   it('keeps catalogs complete with matching interpolation fields', () => {
     const fields = (text: string) => text.match(/\{\w+\}/g)?.sort() ?? []
-    expect(Object.keys(italian).sort()).toEqual(Object.keys(turkish).sort())
-    for (const catalog of [italian, turkish]) {
+    for (const catalog of [italian, turkish, german, french, spanish]) {
+      expect(Object.keys(catalog).sort()).toEqual(Object.keys(italian).sort())
       for (const [key, value] of Object.entries(catalog)) {
         expect(value.trim(), key).not.toBe('')
         expect(fields(value), key).toEqual(fields(key))
       }
     }
+  })
+
+  it.each(['de', 'fr', 'es'] as const)('resolves %s routes and distinguishes scalar and vector quantities', code => {
+    expect(preferredLanguage(code, ['en'])).toBe(code)
+    expect(preferredLanguage(null, ['ja', code.toUpperCase(), 'en'])).toBe(code)
+    expect(pathLanguage('/' + code + '/index.html')).toBe(code)
+    expect(pathLanguage('/' + code + '/private')).toBeUndefined()
+    const t = translator(code)
+    expect(t('Speed')).not.toBe(t('Velocity'))
+    expect(t('Total path distance')).not.toBe(t('Displacement'))
   })
 
   it('covers inline translation calls and product content', () => {
