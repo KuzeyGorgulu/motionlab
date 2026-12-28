@@ -2,6 +2,9 @@ export const languages = {
   en: { name: 'English', path: '/', locale: 'en_US' },
   it: { name: 'Italiano', path: '/it', locale: 'it_IT' },
   tr: { name: 'Türkçe', path: '/tr', locale: 'tr_TR' },
+  de: { name: 'Deutsch', path: '/de', locale: 'de_DE' },
+  fr: { name: 'Français', path: '/fr', locale: 'fr_FR' },
+  es: { name: 'Español', path: '/es', locale: 'es_ES' },
 } as const
 
 export type Language = keyof typeof languages
