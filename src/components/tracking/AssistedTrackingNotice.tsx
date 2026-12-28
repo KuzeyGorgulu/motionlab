@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { useEffect, useRef } from 'react'
 
 interface AssistedTrackingNoticeProps {
@@ -9,6 +10,7 @@ export function AssistedTrackingNotice({
   onCancel,
   onContinue,
 }: AssistedTrackingNoticeProps) {
+  const { t } = useLanguage()
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -32,24 +34,22 @@ export function AssistedTrackingNotice({
       ref={dialogRef}
     >
       <div className="assisted-tracking-notice__heading">
-        <span>Experimental</span>
+        <span>{t('Experimental')}</span>
         <h2 id="assisted-tracking-notice-title">
-          Assisted Tracking is experimental.
+          {t('Assisted Tracking is experimental.')}
         </h2>
       </div>
       <div id="assisted-tracking-notice-description">
         <p>
-          It may lose the target or produce inaccurate suggestions, especially
-          during fast motion, blur, occlusion, or visually ambiguous scenes.
+          {t('It may lose the target or produce inaccurate suggestions, especially during fast motion, blur, occlusion, or visually ambiguous scenes.')}
         </p>
         <p>
-          Review suggestions before accepting them and reseed manually when
-          necessary.
+          {t('Review suggestions before accepting them and reseed manually when necessary.')}
         </p>
       </div>
       <div className="assisted-tracking-notice__actions">
         <button className="button button--secondary" onClick={onCancel} type="button">
-          Cancel
+          {t('Cancel')}
         </button>
         <button
           autoFocus
@@ -57,7 +57,7 @@ export function AssistedTrackingNotice({
           onClick={onContinue}
           type="button"
         >
-          Continue
+          {t('Continue')}
         </button>
       </div>
     </dialog>

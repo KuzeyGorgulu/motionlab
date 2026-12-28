@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { useRef } from 'react'
 
 interface ProjectOpenButtonProps {
@@ -11,13 +12,14 @@ export function ProjectOpenButton({
   label = 'Open project',
   onOpen,
 }: ProjectOpenButtonProps) {
+  const { t } = useLanguage()
   const inputRef = useRef<HTMLInputElement>(null)
 
   return (
     <>
       <input
         accept=".motionlab,application/json"
-        aria-label="Choose MotionLab project file"
+        aria-label={t('Choose MotionLab project file')}
         className="file-input"
         onChange={(event) => {
           const file = event.currentTarget.files?.[0]
@@ -32,7 +34,7 @@ export function ProjectOpenButton({
         onClick={() => inputRef.current?.click()}
         type="button"
       >
-        {label}
+        {t(label)}
       </button>
     </>
   )

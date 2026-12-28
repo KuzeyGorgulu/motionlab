@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { useRef, useState } from 'react'
 
 const DEMO_VIDEO_URL = '/demo/motionlab-demo.mp4'
@@ -5,6 +6,7 @@ const DEMO_POSTER_URL = '/demo/motionlab-demo-poster.jpg'
 const DEMO_YOUTUBE_URL = 'https://www.youtube.com/watch?v=guZrnA7kIt8'
 
 export function ProductDemo() {
+  const { t } = useLanguage()
   const videoRef = useRef<HTMLVideoElement>(null)
   const [hasStarted, setHasStarted] = useState(false)
 
@@ -25,7 +27,7 @@ export function ProductDemo() {
         <div className="landing-product-demo__viewport">
           <video
             ref={videoRef}
-            aria-label="MotionLab product demo"
+            aria-label={t('MotionLab product demo')}
             controls={hasStarted}
             onPlay={() => setHasStarted(true)}
             playsInline
@@ -33,15 +35,15 @@ export function ProductDemo() {
             preload="none"
           >
             <source src={DEMO_VIDEO_URL} type="video/mp4" />
-            Your browser does not support embedded video.{' '}
-            <a href={DEMO_VIDEO_URL}>Download the MotionLab demo</a> instead.
+            {t('Your browser does not support embedded video.')}{' '}
+            <a href={DEMO_VIDEO_URL}>{t('Download the MotionLab demo')}</a>.
           </video>
 
           {!hasStarted && (
             <button
               className="landing-product-demo__play"
               type="button"
-              aria-label="Play the MotionLab product demo"
+              aria-label={t('Play the MotionLab product demo')}
               onClick={startPlayback}
             >
               <span className="landing-product-demo__play-content" aria-hidden="true">
@@ -50,7 +52,7 @@ export function ProductDemo() {
                     <path d="M8.5 5.3v13.4L19 12 8.5 5.3Z" />
                   </svg>
                 </span>
-                <span>Play demo</span>
+                <span>{t('Play demo')}</span>
               </span>
             </button>
           )}
@@ -60,11 +62,11 @@ export function ProductDemo() {
       <a
         className="landing-product-demo__youtube"
         href={DEMO_YOUTUBE_URL}
-        aria-label="Watch on YouTube (opens in a new tab)"
+        aria-label={t('Watch on YouTube (opens in a new tab)')}
         target="_blank"
         rel="noopener noreferrer"
       >
-        Watch on YouTube <span aria-hidden="true">↗</span>
+        {t('Watch on YouTube')} <span aria-hidden="true">↗</span>
       </a>
     </div>
   )

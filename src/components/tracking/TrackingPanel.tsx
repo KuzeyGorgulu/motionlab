@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { useEffect, useState, type FormEvent } from 'react'
 
 import type { AssistedSessionState } from '../../assistedTracking/types'
@@ -25,6 +26,7 @@ interface TrackingPanelProps {
   canRedo: boolean
   assistedSession: AssistedSessionState
   assistedAverageProcessingMs: number | null
+  durationAvailable: boolean
   onCreateTrack: (name: string) => boolean
   onRenameTrack: (id: string, name: string) => void
   onDeleteTrack: (id: string) => void
@@ -70,6 +72,7 @@ export function TrackingPanel({
   canRedo,
   assistedSession,
   assistedAverageProcessingMs,
+  durationAvailable,
   onCreateTrack,
   onRenameTrack,
   onDeleteTrack,
@@ -90,7 +93,9 @@ export function TrackingPanel({
   onAcceptAssisted,
   onDiscardAssisted,
 }: TrackingPanelProps) {
-  const [newName, setNewName] = useState('Ball')
+  const { t } = useLanguage()
+  const [draftName, setNewName] = useState<string | null>(null)
+  const newName = draftName ?? t('Ball')
   const [renameInput, setRenameInput] = useState(activeTrack?.name ?? '')
   const [deleteConfirmationId, setDeleteConfirmationId] = useState<string | null>(null)
 
@@ -116,42 +121,42 @@ export function TrackingPanel({
   return (
     <section className="inspector__section tracking-panel" id="tracking-panel">
       <div className="inspector__heading-row">
-        <h2>Tracking</h2>
+        <h2>{t('Tracking')}</h2>
         <span className={mode === 'idle' ? '' : 'tracking-status--active'}>
           {mode === 'idle'
-            ? `${tracks.length} track${tracks.length === 1 ? '' : 's'}`
+            ? t(tracks.length === 1 ? '{count} track' : '{count} tracks', { count: tracks.length })
             : mode === 'mark'
-              ? 'Marking'
+              ? t('Marking')
               : mode === 'edit'
-                ? 'Editing'
-                : 'Selecting target'}
+                ? t('Editing')
+                : t('Selecting target')}
         </span>
       </div>
 
       <p className="tracking-intro">
-        Create a track, then measure the object manually or use experimental assistance.
+        {t('Create a track, then measure the object manually or use experimental assistance.')}
       </p>
 
       <form className="tracking-create" onSubmit={submitNewTrack}>
         <label>
-          <span>New track</span>
+          <span>{t('New track')}</span>
           <input
-            aria-label="New track name"
+            aria-label={t('New track name')}
             onChange={(event) => setNewName(event.target.value)}
-            placeholder="Object name"
+            placeholder={t('Object name')}
             value={newName}
           />
         </label>
-        <button disabled={newName.trim() === ''} type="submit">Create</button>
+        <button disabled={newName.trim() === ''} type="submit">{t('Create')}</button>
       </form>
 
       {tracks.length === 0 ? (
         <div className="tracking-empty">
-          <strong>No tracks yet</strong>
-          <span>Create your first track for the object whose motion you want to measure.</span>
+          <strong>{t('No tracks yet')}</strong>
+          <span>{t('Create your first track for the object whose motion you want to measure.')}</span>
         </div>
       ) : (
-        <div className="track-switcher" role="list" aria-label="Tracks">
+        <div className="track-switcher" role="list" aria-label={t('Tracks')}>
           {tracks.map((track) => {
             const active = track.id === activeTrack?.id
             return (
@@ -177,17 +182,17 @@ export function TrackingPanel({
           <div className="tracking-next-action" aria-live="polite">
             <strong>
               {activeTrack.samples.length === 0
-                ? 'Mark the object'
+                ? t('Mark the object')
                 : activeTrack.samples.length < 3
-                  ? 'Keep tracking'
-                  : 'Motion data ready'}
+                  ? t('Keep tracking')
+                  : t('Motion data ready')}
             </strong>
             <span>
               {activeTrack.samples.length === 0
-                ? 'Pause the video, choose Mark point, then click the object.'
+                ? t('Pause the video, choose Mark point, then click the object.')
                 : activeTrack.samples.length < 3
-                  ? 'Add measurements at more video positions for useful motion analysis.'
-                  : 'Continue refining points or inspect the Analysis graph and numerical results.'}
+                  ? t('Add measurements at more video positions for useful motion analysis.')
+                  : t('Continue refining points or inspect the Analysis graph and numerical results.')}
             </span>
           </div>
           <div className="tracking-mode-actions">
@@ -198,7 +203,7 @@ export function TrackingPanel({
               onClick={mode === 'mark' ? onCancelInteraction : onBeginMark}
               type="button"
             >
-              {mode === 'mark' ? 'Stop marking' : 'Mark point (T)'}
+              {mode === 'mark' ? t('Stop marking') : t('Mark point (T)')}
             </button>
             <button
               aria-pressed={mode === 'edit'}
@@ -207,7 +212,7 @@ export function TrackingPanel({
               onClick={mode === 'edit' ? onCancelInteraction : onBeginEdit}
               type="button"
             >
-              {mode === 'edit' ? 'Stop editing' : 'Edit current'}
+              {mode === 'edit' ? t('Stop editing') : t('Edit current')}
             </button>
           </div>
 
@@ -219,13 +224,14 @@ export function TrackingPanel({
                 onChange={(event) => onAdvanceAfterMarkChange(event.target.checked)}
                 type="checkbox"
               />
-              Advance after mark
+              {t('Advance after mark')}
             </span>
-            <small>Automatically steps forward by one approximate frame after placing a point.</small>
+            <small>{t('Automatically steps forward by one approximate frame after placing a point.')}</small>
           </label>
 
           <AssistedTrackingControls
             averageProcessingMs={assistedAverageProcessingMs}
+            durationAvailable={durationAvailable}
             hasCurrentSample={currentSample !== null}
             onAccept={onAcceptAssisted}
             onBeginSeed={onBeginAssistedSeed}
@@ -237,41 +243,41 @@ export function TrackingPanel({
           />
 
           <label className="tracking-trail">
-            <span>Trail</span>
+            <span>{t('Trail')}</span>
             <select
               onChange={(event) => onTrailModeChange(event.target.value as TrailMode)}
               value={trailMode}
             >
-              <option value="past">Past + current</option>
-              <option value="all">All (future muted)</option>
-              <option value="current">Current only</option>
+              <option value="past">{t('Past + current')}</option>
+              <option value="all">{t('All (future muted)')}</option>
+              <option value="current">{t('Current only')}</option>
             </select>
           </label>
 
           <form className="tracking-rename" onSubmit={submitRename}>
             <label>
-              <span>Active track name</span>
+              <span>{t('Active track name')}</span>
               <input
-                aria-label="Active track name"
+                aria-label={t('Active track name')}
                 onChange={(event) => setRenameInput(event.target.value)}
                 value={renameInput}
               />
             </label>
-            <button disabled={renameInput.trim() === ''} type="submit">Rename</button>
+            <button disabled={renameInput.trim() === ''} type="submit">{t('Rename')}</button>
           </form>
 
           <div className="tracking-current">
             <div className="tracking-current__heading">
-              <strong>Current frame</strong>
-              <span>{currentSample === null ? 'No sample' : 'Sample marked'}</span>
+              <strong>{t('Current frame')}</strong>
+              <span>{currentSample === null ? t('No sample') : t('Sample marked')}</span>
             </div>
             {currentSample === null ? (
-              <p>Use Mark point and click the object on this frame.</p>
+              <p>{t('Use Mark point and click the object on this frame.')}</p>
             ) : (
               <dl>
-                <div><dt>Video point</dt><dd>{currentCoordinates?.native}</dd></div>
+                <div><dt>{t('Video point')}</dt><dd>{currentCoordinates?.native}</dd></div>
                 {currentCoordinates?.world !== null && (
-                  <div><dt>World</dt><dd>{currentCoordinates?.world}</dd></div>
+                  <div><dt>{t('World')}</dt><dd>{currentCoordinates?.world}</dd></div>
                 )}
               </dl>
             )}
@@ -281,22 +287,22 @@ export function TrackingPanel({
               onClick={onDeleteCurrentSample}
               type="button"
             >
-              Delete current sample
+              {t('Delete current sample')}
             </button>
           </div>
 
-          <div className="tracking-history" aria-label="Track history">
-            <button disabled={!canUndo} onClick={onUndo} type="button">Undo track change</button>
-            <button disabled={!canRedo} onClick={onRedo} type="button">Redo</button>
+          <div className="tracking-history" aria-label={t('Track history')}>
+            <button disabled={!canUndo} onClick={onUndo} type="button">{t('Undo track change')}</button>
+            <button disabled={!canRedo} onClick={onRedo} type="button">{t('Redo')}</button>
           </div>
 
           <div className="track-samples">
             <div className="track-samples__heading">
-              <strong>Samples</strong>
+              <strong>{t('Samples')}</strong>
               <span>{activeTrack.samples.length}</span>
             </div>
             {activeTrack.samples.length === 0 ? (
-              <p>No measurements yet. Use Mark point and click the object on the paused video.</p>
+              <p>{t('No measurements yet. Use Mark point and click the object on the paused video.')}</p>
             ) : (
               <ol>
                 {activeTrack.samples.map((sample) => {
@@ -318,15 +324,15 @@ export function TrackingPanel({
           <div className="tracking-delete-track">
             {deleteConfirmationId === activeTrack.id ? (
               <>
-                <span>Delete “{activeTrack.name}” and all samples?</span>
+                <span>{t('Delete “{name}” and all samples?', { name: activeTrack.name })}</span>
                 <button
                   className="calibration-action calibration-action--danger"
                   onClick={() => onDeleteTrack(activeTrack.id)}
                   type="button"
                 >
-                  Confirm delete
+                  {t('Confirm delete')}
                 </button>
-                <button onClick={() => setDeleteConfirmationId(null)} type="button">Cancel</button>
+                <button onClick={() => setDeleteConfirmationId(null)} type="button">{t('Cancel')}</button>
               </>
             ) : (
               <button
@@ -334,7 +340,7 @@ export function TrackingPanel({
                 onClick={() => setDeleteConfirmationId(activeTrack.id)}
                 type="button"
               >
-                <TrashIcon /> Delete track
+                <TrashIcon /> {t('Delete track')}
               </button>
             )}
           </div>
@@ -342,7 +348,7 @@ export function TrackingPanel({
       )}
 
       <p className="annotation-inspector__scope">
-        Confirmed video points · frame-associated · editable
+        {t('Confirmed video points · frame-associated · editable')}
       </p>
     </section>
   )

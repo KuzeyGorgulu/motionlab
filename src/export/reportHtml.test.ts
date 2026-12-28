@@ -64,6 +64,25 @@ describe('standalone experiment report HTML', () => {
     expect(result.html).toContain('Measurements were derived from video-based tracking')
   })
 
+  it('localizes portable reports and their graphs while preserving entered content and units', () => {
+    const fixture = reportFixture()
+    for (const [language, heading, axis, velocity] of [
+      ['it', 'Riepilogo delle misure', 'Tempo (s)', 'Velocità costante'],
+      ['tr', 'Ölçüm özeti', 'Zaman (s)', 'Sabit hız'],
+    ] as const) {
+      const result = createExperimentReportHtml(fixture, language)
+      if (!result.ok) throw new Error(result.message)
+      expect(result.html).toContain('<html lang="' + language + '">')
+      expect(result.html).toContain(heading)
+      expect(result.html).toContain(axis)
+      expect(result.html).toContain(velocity)
+      expect(result.html).toContain('px/s²')
+      expect(result.html).toContain('Offline &lt;report&gt;')
+      expect(result.html).toContain('Cart &lt;one&gt;')
+      expect(result.html).not.toContain('Measurement Summary')
+    }
+  })
+
   it('is offline and never embeds the original video', () => {
     const result = createExperimentReportHtml(reportFixture())
     expect(result.ok).toBe(true)

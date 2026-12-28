@@ -1,3 +1,4 @@
+import { english, type Translate } from '../i18n/translate'
 import type { Track } from '../tracking/types'
 
 export const ANALYSIS_READY_SAMPLE_COUNT = 3
@@ -41,10 +42,12 @@ function selectedTrack(facts: WorkflowFacts): Track | null {
 
 export function deriveWorkflowGuidance(
   facts: WorkflowFacts,
+  t: Translate = english,
 ): WorkflowGuidance {
   const track = selectedTrack(facts)
   const hasTrack = track !== null
   const activeSampleCount = track?.samples.length ?? 0
+  const remaining = ANALYSIS_READY_SAMPLE_COUNT - activeSampleCount
   const hasSamples = activeSampleCount > 0
   const analysisReady = activeSampleCount >= ANALYSIS_READY_SAMPLE_COUNT
 
@@ -62,7 +65,7 @@ export function deriveWorkflowGuidance(
       id: 'track',
       title: 'Create a track',
       description: hasTrack
-        ? `${facts.tracks.length} track${facts.tracks.length === 1 ? '' : 's'} available.`
+        ? t(facts.tracks.length === 1 ? '{count} track available.' : '{count} tracks available.', { count: facts.tracks.length })
         : 'Name the object whose motion you want to measure.',
       status: hasTrack ? 'complete' : 'current',
       statusLabel: hasTrack ? 'Done' : 'Next',
@@ -71,7 +74,7 @@ export function deriveWorkflowGuidance(
       id: 'mark',
       title: 'Mark the object',
       description: hasSamples
-        ? `${activeSampleCount} confirmed measurement${activeSampleCount === 1 ? '' : 's'}.`
+        ? t(activeSampleCount === 1 ? '{count} confirmed measurement.' : '{count} confirmed measurements.', { count: activeSampleCount })
         : 'Pause and place its position across the video.',
       status: hasSamples ? 'complete' : hasTrack ? 'current' : 'pending',
       statusLabel: hasSamples ? 'Done' : hasTrack ? 'Next' : 'Waiting',
@@ -81,7 +84,7 @@ export function deriveWorkflowGuidance(
       title: 'Analyze the motion',
       description: analysisReady
         ? 'Position, velocity, acceleration, smoothing, and models are available.'
-        : `Add at least ${ANALYSIS_READY_SAMPLE_COUNT} measurements for useful motion analysis.`,
+        : t('Add at least {count} measurements for useful motion analysis.', { count: ANALYSIS_READY_SAMPLE_COUNT }),
       status: analysisReady ? 'complete' : hasSamples ? 'current' : 'pending',
       statusLabel: analysisReady ? 'Ready' : hasSamples ? 'Keep tracking' : 'Waiting',
     },
@@ -105,7 +108,7 @@ export function deriveWorkflowGuidance(
         : !analysisReady
           ? {
               title: 'Keep tracking',
-              description: `Add ${ANALYSIS_READY_SAMPLE_COUNT - activeSampleCount} more measurement${ANALYSIS_READY_SAMPLE_COUNT - activeSampleCount === 1 ? '' : 's'} across the motion.`,
+              description: t(remaining === 1 ? 'Add {count} more measurement across the motion.' : 'Add {count} more measurements across the motion.', { count: remaining }),
             }
           : {
               title: 'Analyze motion',
@@ -113,8 +116,10 @@ export function deriveWorkflowGuidance(
             }
 
   return {
-    steps,
-    currentTask,
+    steps: steps.map(step => ({
+      ...step, title: t(step.title), description: t(step.description), statusLabel: t(step.statusLabel),
+    })),
+    currentTask: { title: t(currentTask.title), description: t(currentTask.description) },
     activeSampleCount,
     analysisReady,
     completedRequiredSteps: [hasTrack, hasSamples, analysisReady].filter(Boolean).length,

@@ -101,7 +101,7 @@ function drawLineAnnotation(
   const measurement = measureLine(annotation.a, annotation.b, calibration)
   drawLabel(
     context,
-    measurement === null ? 'undefined' : formatLineMeasurement(measurement),
+    measurement === null ? '—' : formatLineMeasurement(measurement),
     {
       x: (annotation.a.x + annotation.b.x) / 2,
       y: (annotation.a.y + annotation.b.y) / 2 - 13 * unit,
@@ -161,7 +161,7 @@ function drawAngleAnnotation(
   const labelAngle = startAngle + delta / 2
   drawLabel(
     context,
-    angle === null ? 'undefined' : `${angle.toFixed(1)}°`,
+    angle === null ? '—' : `${angle.toFixed(1)}°`,
     {
       x: annotation.vertex.x + Math.cos(labelAngle) * 47 * unit,
       y: annotation.vertex.y + Math.sin(labelAngle) * 47 * unit,

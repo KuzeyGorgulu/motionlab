@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import type { Track } from '../../tracking/types'
 import { deriveWorkflowGuidance } from '../../ux/workflowGuidance'
 
@@ -12,12 +13,13 @@ export function GettingStartedPanel({
   tracks,
   activeTrackId,
 }: GettingStartedPanelProps) {
+  const { t } = useLanguage()
   const guidance = deriveWorkflowGuidance({
     videoLoaded: true,
     hasCalibration,
     tracks,
     activeTrackId,
-  })
+  }, t)
 
   return (
     <section
@@ -25,7 +27,7 @@ export function GettingStartedPanel({
       aria-labelledby="getting-started-title"
     >
       <div className="inspector__heading-row">
-        <h2 id="getting-started-title">Getting started</h2>
+        <h2 id="getting-started-title">{t('Getting started')}</h2>
         <span>{guidance.completedRequiredSteps}/3</span>
       </div>
       <div className="getting-started__task" aria-live="polite">

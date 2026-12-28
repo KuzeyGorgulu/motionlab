@@ -1,11 +1,22 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
-import { inject } from '@vercel/analytics'
+import { LanguageProvider } from './i18n/LanguageProvider'
+import { isLanguage, pathLanguage, preferredLanguage, preferenceKey, type Language } from './i18n/language'
 
 import App from './App'
 import { LandingPage } from './components/landing/LandingPage'
 import { resolveMotionLabRoute } from './routing'
 import './styles.css'
+
+function browserLanguage(): Language {
+  let saved: string | null = null
+  try {
+    saved = window.localStorage.getItem(preferenceKey)
+  } catch {
+    // The selector still works in memory when storage is blocked.
+  }
+  return preferredLanguage(saved, navigator.languages?.length ? navigator.languages : [navigator.language])
+}
 
 const root = document.getElementById('root')
 
@@ -15,23 +26,24 @@ if (root === null) {
 
 const route = resolveMotionLabRoute(window.location.pathname)
 
-const isLocalhost =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1";
-
-if (route === "landing" && !isLocalhost) {
-  inject();
-}
+const pathLocale = pathLanguage(window.location.pathname)
+const requested = new URLSearchParams(window.location.search).get('lang')
+const preferred = route === 'app' && isLanguage(requested)
+  ? requested
+  : pathLocale && pathLocale !== 'en' ? pathLocale : browserLanguage()
+const hydrate = route === 'landing' && root.hasChildNodes()
 
 document.body.classList.toggle('landing-mode', route === 'landing')
 
 const application = (
   <StrictMode>
-    {route === 'app' ? <App /> : <LandingPage />}
+    <LanguageProvider route={route} initial={hydrate ? pathLocale ?? 'en' : preferred} preferred={preferred}>
+      {route === 'app' ? <App /> : <LandingPage />}
+    </LanguageProvider>
   </StrictMode>
 )
 
-if (route === 'landing' && root.hasChildNodes()) {
+if (hydrate) {
   hydrateRoot(root, application)
 } else {
   createRoot(root).render(application)

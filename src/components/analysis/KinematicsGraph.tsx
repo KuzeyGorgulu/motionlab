@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import {
   useMemo,
   useEffect,
@@ -124,6 +125,7 @@ export function KinematicsGraph({
   currentTime,
   onSeekTime,
 }: KinematicsGraphProps) {
+  const { language, t } = useLanguage()
   const plotRef = useRef<HTMLDivElement>(null)
   const [cursorTime, setCursorTime] = useState<number | null>(null)
   const measuredSize = useElementSize(plotRef)
@@ -146,11 +148,11 @@ export function KinematicsGraph({
     return (
       <div className="kinematics-graph">
         <div className="kinematics-graph__empty">
-          <strong>No available {group.label.toLowerCase()} samples</strong>
+          <strong>{t('No available {quantity} samples', { quantity: t(group.label).toLocaleLowerCase(language) })}</strong>
           <span>
-            Missing derivative values remain unavailable and are not plotted as zero.
+            {t('Missing derivative values remain unavailable and are not plotted as zero.')}
           </span>
-          <small>Video time {formatTimestamp(currentTime)}</small>
+          <small>{t('Video time')} {formatTimestamp(currentTime)}</small>
         </div>
       </div>
     )
@@ -188,6 +190,24 @@ export function KinematicsGraph({
     ? null
     : mediaTimeToSvgX(cursorTime, timeDomain, layout.plot)
   const sampleCount = Math.max(0, ...group.series.map((series) => series.points.length))
+  const source = t(group.analysisSource === 'raw' ? 'raw observations' : 'smoothed analysis')
+  const quantity = t(group.label)
+  const description = group.kind === 'residuals'
+    ? t('{quantity} against media time in {unit}. Fit residuals for {source}.', { quantity, unit: group.unit, source })
+    : [
+        t('{quantity} components against media time in {unit}. {series}.', {
+          quantity, unit: group.unit, series: group.series.map(series => t(series.label)).join(', '),
+        }),
+        t(group.analysisSource === 'smoothed' ? 'Measured observations and smoothed analysis shown.' : 'Measured observations shown.'),
+        group.modelType === 'none' ? '' : t('Analytic model fit shown.'),
+      ].filter(Boolean).join(' ')
+  const markerLabel = (label: string, point: ChartPoint, layer = '') =>
+    t('{label} {value} at {time}.{warning} Seek video.', {
+      label: [layer, t(label)].filter(Boolean).join(' '),
+      value: formatAnalysisNumber(point.value) + ' ' + group.unit,
+      time: formatTimestamp(point.time),
+      warning: point.potentialOutlier ? ' ' + t('Potential outlier.') : '',
+    })
   const markerSize = markerRadiusForSampleCount(sampleCount)
   const analysisOffset = group.measuredSeries.length
   const modelOffset = analysisOffset + group.series.length
@@ -225,9 +245,7 @@ export function KinematicsGraph({
     <div className="kinematics-graph">
       <div className="kinematics-graph__plot" ref={plotRef}>
         <svg
-          aria-label={group.kind === 'residuals'
-            ? `${group.label} against media time in ${group.unit}. Fit residuals for ${group.analysisSource === 'raw' ? 'raw observations' : 'smoothed analysis'}.`
-            : `${group.label} components against media time in ${group.unit}. ${group.series.map((series) => series.label).join(', ')}. ${group.analysisSource === 'smoothed' ? 'Measured observations and smoothed analysis shown.' : 'Measured observations shown.'}${group.modelType === 'none' ? '' : ' Analytic model fit shown.'}`}
+          aria-label={description}
           onClick={(event) => {
             const time = timeAtPointer(event)
             if (time !== null) onSeekTime(time)
@@ -312,14 +330,14 @@ export function KinematicsGraph({
               x={width / 2}
               y={height - 10}
             >
-              Time (s)
+              {t('Time (s)')}
             </text>
             <text
               className="kinematics-graph__axis-title"
               textAnchor="middle"
               transform={`translate(17 ${(layout.plot.top + layout.plot.bottom) / 2}) rotate(-90)`}
             >
-              {group.axisLabel} ({group.unit})
+              {t(group.axisLabel)} ({group.unit})
             </text>
             {playheadX !== null && (
               <>
@@ -354,7 +372,7 @@ export function KinematicsGraph({
               const activate = () => onSeekTime(point.time)
               return (
                 <g
-                  aria-label={`Measured ${series.label} ${formatAnalysisNumber(point.value)} ${group.unit} at ${formatTimestamp(point.time)}. Seek video.`}
+                  aria-label={markerLabel(series.label, point, t('Measured'))}
                   className={active ? 'kinematics-graph__point kinematics-graph__point--measured kinematics-graph__point--active' : 'kinematics-graph__point kinematics-graph__point--measured'}
                   key={`measured-${series.key}-${point.sampleId}`}
                   onClick={(event) => {
@@ -381,7 +399,7 @@ export function KinematicsGraph({
                     size={active ? markerSize + 1 : markerSize}
                   />
                   <title>
-                    Measured {series.label} · {formatAnalysisNumber(point.value)} {group.unit} · {formatTimestamp(point.time)}
+                    {t('Measured')} {t(series.label)} · {formatAnalysisNumber(point.value)} {group.unit} · {formatTimestamp(point.time)}
                   </title>
                 </g>
               )
@@ -405,7 +423,7 @@ export function KinematicsGraph({
                   const activate = () => onSeekTime(point.time)
                   return (
                     <g
-                      aria-label={`${group.kind === 'residuals' ? 'Fit ' : group.analysisSource === 'smoothed' ? 'Smoothed ' : ''}${series.label} ${formatAnalysisNumber(point.value)} ${group.unit} at ${formatTimestamp(point.time)}.${point.potentialOutlier ? ' Potential outlier.' : ''} Seek video.`}
+                      aria-label={markerLabel(series.label, point, group.kind === 'residuals' ? t('Fit') : group.analysisSource === 'smoothed' ? t('Smoothed') : '')}
                       className={`${active ? 'kinematics-graph__point kinematics-graph__point--active' : 'kinematics-graph__point'}${point.potentialOutlier ? ' kinematics-graph__point--potential-outlier' : ''}`}
                       key={`${series.key}-${point.sampleId}`}
                       onClick={(event) => {
@@ -431,7 +449,7 @@ export function KinematicsGraph({
                         size={active ? markerSize + 1 : markerSize}
                       />
                       <title>
-                        {series.label} · {formatAnalysisNumber(point.value)} {group.unit} · {formatTimestamp(point.time)}{point.potentialOutlier ? ' · Potential outlier' : ''}
+                        {t(series.label)} · {formatAnalysisNumber(point.value)} {group.unit} · {formatTimestamp(point.time)}{point.potentialOutlier ? ' ' + t('· Potential outlier') : ''}
                       </title>
                     </g>
                   )
@@ -455,7 +473,7 @@ export function KinematicsGraph({
         </svg>
       </div>
       <div className="kinematics-graph__legend">
-        <div className="kinematics-graph__series-legend" aria-label="Series legend">
+        <div className="kinematics-graph__series-legend" aria-label={t('Series legend')}>
           {group.series.map((series, index) => (
             <span key={series.key}>
               <i
@@ -463,49 +481,49 @@ export function KinematicsGraph({
                 className={`kinematics-graph__legend-marker kinematics-graph__legend-marker--${series.marker}`}
                 style={{ backgroundColor: colorForSeries(index, color) }}
               />
-              {series.label}
+              {t(series.label)}
             </span>
           ))}
           {group.kind === 'motion' && group.analysisSource === 'smoothed' && (
             <span className="kinematics-graph__layer-key">
               <i aria-hidden="true" className="kinematics-graph__layer-swatch kinematics-graph__layer-swatch--measured" />
-              Measured
+              {t('Measured')}
             </span>
           )}
           {group.kind === 'motion' && group.analysisSource === 'smoothed' && (
             <span className="kinematics-graph__layer-key">
               <i aria-hidden="true" className="kinematics-graph__layer-swatch kinematics-graph__layer-swatch--smoothed" />
-              Smoothed
+              {t('Smoothed')}
             </span>
           )}
           {group.kind === 'motion' && group.modelType !== 'none' && (
             <span className="kinematics-graph__layer-key">
               <i aria-hidden="true" className="kinematics-graph__layer-swatch kinematics-graph__layer-swatch--model" />
-              Model fit
+              {t('Model fit')}
             </span>
           )}
           {group.kind === 'residuals' && group.series.some((series) =>
             series.points.some((point) => point.potentialOutlier === true)) && (
             <span className="kinematics-graph__layer-key">
               <i aria-hidden="true" className="kinematics-graph__layer-swatch kinematics-graph__layer-swatch--diagnostic" />
-              Potential outlier
+              {t('Potential outlier')}
             </span>
           )}
         </div>
         <div className="kinematics-graph__sync-readout">
           <span className="kinematics-graph__video-time">
-            Video {formatTimestamp(currentTime)}{playheadInDomain ? '' : ' · outside graph range'}
+            {t('Video')} {formatTimestamp(currentTime)}{playheadInDomain ? '' : ' ' + t('· outside graph range')}
           </span>
           <span className="kinematics-graph__cursor-time">
-            Cursor {cursorTime === null ? '—' : formatTimestamp(cursorTime)}
+            {t('Cursor')} {cursorTime === null ? '—' : formatTimestamp(cursorTime)}
           </span>
         </div>
         <span className="kinematics-graph__method-note">
           {group.kind === 'residuals'
-            ? `Fit residuals from ${group.analysisSource === 'raw' ? 'raw observations' : 'smoothed analysis'} · no interpolation`
+            ? t('Fit residuals from {source} · no interpolation', { source })
             : group.analysisSource === 'smoothed'
-              ? 'Smoothing evaluated at observations'
-              : 'Samples only · no interpolation'}
+              ? t('Smoothing evaluated at observations')
+              : t('Samples only · no interpolation')}
         </span>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { formatAnalysisNumber } from '../../analysis/format'
 import { createReportGraphSvg } from '../../export/reportHtml'
 import {
@@ -53,20 +54,21 @@ function MetadataEditor({
   metadata: ReportMetadata
   onChange: (metadata: ReportMetadata) => void
 }) {
+  const { t } = useLanguage()
   const field = (key: keyof ReportMetadata, nextValue: string) => {
     onChange({ ...metadata, [key]: nextValue })
   }
   return (
     <fieldset className="report-config__group">
-      <legend>Experiment metadata</legend>
-      <label>Experiment title<input maxLength={240} onChange={(event) => field('title', event.target.value)} value={metadata.title} /></label>
-      <label>Author<input maxLength={160} onChange={(event) => field('author', event.target.value)} value={metadata.author} /></label>
-      <label>Date<input maxLength={40} onChange={(event) => field('date', event.target.value)} type="date" value={metadata.date} /></label>
-      <label>Course / class<input maxLength={160} onChange={(event) => field('course', event.target.value)} value={metadata.course} /></label>
-      <label>Instructor<input maxLength={160} onChange={(event) => field('instructor', event.target.value)} value={metadata.instructor} /></label>
-      <label>Short description<textarea maxLength={4000} onChange={(event) => field('description', event.target.value)} rows={4} value={metadata.description} /></label>
-      <label>Discussion / Notes<textarea maxLength={20000} onChange={(event) => field('notes', event.target.value)} rows={7} value={metadata.notes} /></label>
-      <small>Interpretation remains yours; MotionLab does not generate scientific conclusions.</small>
+      <legend>{t('Experiment metadata')}</legend>
+      <label>{t('Experiment title')}<input maxLength={240} onChange={(event) => field('title', event.target.value)} value={metadata.title} /></label>
+      <label>{t('Author')}<input maxLength={160} onChange={(event) => field('author', event.target.value)} value={metadata.author} /></label>
+      <label>{t('Date')}<input maxLength={40} onChange={(event) => field('date', event.target.value)} type="date" value={metadata.date} /></label>
+      <label>{t('Course / class')}<input maxLength={160} onChange={(event) => field('course', event.target.value)} value={metadata.course} /></label>
+      <label>{t('Instructor')}<input maxLength={160} onChange={(event) => field('instructor', event.target.value)} value={metadata.instructor} /></label>
+      <label>{t('Short description')}<textarea maxLength={4000} onChange={(event) => field('description', event.target.value)} rows={4} value={metadata.description} /></label>
+      <label>{t('Discussion / Notes')}<textarea maxLength={20000} onChange={(event) => field('notes', event.target.value)} rows={7} value={metadata.notes} /></label>
+      <small>{t('Interpretation remains yours; MotionLab does not generate scientific conclusions.')}</small>
     </fieldset>
   )
 }
@@ -80,6 +82,7 @@ function ReportConfiguration({
   tracks: readonly Track[]
   onChange: (state: ReportProjectState) => void
 }) {
+  const { t } = useLanguage()
   const preferences = reportState.preferences
   const toggleListValue = <T extends string>(
     values: readonly T[],
@@ -96,15 +99,15 @@ function ReportConfiguration({
   })
 
   return (
-    <aside className="report-config" aria-label="Report configuration">
+    <aside className="report-config" aria-label={t('Report configuration')}>
       <MetadataEditor
         metadata={reportState.metadata}
         onChange={(metadata) => onChange({ ...reportState, metadata })}
       />
       <fieldset className="report-config__group">
-        <legend>Included tracks</legend>
+        <legend>{t('Included tracks')}</legend>
         {tracks.length === 0 ? (
-          <p>No tracks are available yet. Return to Analysis and create a track to add report content.</p>
+          <p>{t('No tracks are available yet. Return to Analysis and create a track to add report content.')}</p>
         ) : tracks.map((track) => {
           const included = !preferences.excludedTrackIds.includes(track.id)
           return (
@@ -127,7 +130,7 @@ function ReportConfiguration({
         })}
       </fieldset>
       <fieldset className="report-config__group">
-        <legend>Included graphs</legend>
+        <legend>{t('Included graphs')}</legend>
         {REPORT_GRAPH_TYPES.map((type) => (
           <label className="report-check" key={type}>
             <input
@@ -140,15 +143,15 @@ function ReportConfiguration({
               })}
               type="checkbox"
             />
-            {GRAPH_LABELS[type]}
+            {t(GRAPH_LABELS[type])}
           </label>
         ))}
-        <small>Fit and residual graphs appear only when the selected model is available for a track.</small>
+        <small>{t('Fit and residual graphs appear only when the selected model is available for a track.')}</small>
       </fieldset>
       <fieldset className="report-config__group">
-        <legend>Observation tables</legend>
+        <legend>{t('Observation tables')}</legend>
         {tracks.length === 0 ? (
-          <p>No tracks are available yet. Create a track and confirm observations before adding a table.</p>
+          <p>{t('No tracks are available yet. Create a track and confirm observations before adding a table.')}</p>
         ) : tracks.map((track) => (
           <label className="report-check" key={track.id}>
             <input
@@ -181,32 +184,34 @@ function Facts({ rows }: { rows: Array<[string, string]> }) {
 }
 
 function MeasurementSummary({ track }: { track: ReportTrack }) {
+  const { t } = useLanguage()
   const summary = track.measurementSummary
   return (
     <section className="report-subsection">
-      <h3>Measurement Summary</h3>
+      <h3>{t('Measurement Summary')}</h3>
       <Facts rows={[
-        ['Initial position', vector(summary.initialPosition, track.positionUnit)],
-        ['Final position', vector(summary.finalPosition, track.positionUnit)],
-        ['Displacement', vector(summary.displacement, track.positionUnit)],
-        ['Total path distance', value(summary.totalPathDistance, track.positionUnit)],
-        ['Average velocity X', value(summary.averageVelocityX, track.velocityUnit)],
-        ['Average velocity Y', value(summary.averageVelocityY, track.velocityUnit)],
-        ['Average speed', value(summary.averageSpeed, track.velocityUnit)],
-        ['Maximum speed', value(summary.maximumSpeed, track.velocityUnit)],
-        ['Maximum acceleration', value(summary.maximumAccelerationMagnitude, track.accelerationUnit)],
+        [t('Initial position'), vector(summary.initialPosition, track.positionUnit)],
+        [t('Final position'), vector(summary.finalPosition, track.positionUnit)],
+        [t('Displacement'), vector(summary.displacement, track.positionUnit)],
+        [t('Total path distance'), value(summary.totalPathDistance, track.positionUnit)],
+        [t('Average velocity X'), value(summary.averageVelocityX, track.velocityUnit)],
+        [t('Average velocity Y'), value(summary.averageVelocityY, track.velocityUnit)],
+        [t('Average speed'), value(summary.averageSpeed, track.velocityUnit)],
+        [t('Maximum speed'), value(summary.maximumSpeed, track.velocityUnit)],
+        [t('Maximum acceleration'), value(summary.maximumAccelerationMagnitude, track.accelerationUnit)],
       ]} />
     </section>
   )
 }
 
 function ModelFitSummary({ track }: { track: ReportTrack }) {
+  const { t } = useLanguage()
   const fit = track.modelFit
   if (fit === null) return null
   return (
     <section className="report-subsection">
-      <h3>Model Fit</h3>
-      <p className="report-model-name"><strong>{fit.name}</strong></p>
+      <h3>{t('Model Fit')}</h3>
+      <p className="report-model-name"><strong>{t(fit.name)}</strong></p>
       <div className="report-equations">
         <code>{fit.equations[0]}</code><code>{fit.equations[1]}</code>
       </div>
@@ -215,31 +220,32 @@ function ModelFitSummary({ track }: { track: ReportTrack }) {
           parameter.label,
           value(parameter.value, parameter.unit),
         ]),
-        ['Samples', String(fit.sampleCount)],
-        ['Analyzed span', value(fit.timeSpan, 's')],
+        [t('Samples'), String(fit.sampleCount)],
+        [t('Analyzed span'), value(fit.timeSpan, 's')],
         ['R² X', value(fit.rSquaredX)],
         ['R² Y', value(fit.rSquaredY)],
         ['RMSE', value(fit.rmse, track.positionUnit)],
-        ['Spatial MAE', value(fit.mae, track.positionUnit)],
-        ['Maximum deviation', value(fit.maximumDeviation, track.positionUnit)],
-        ['Mean X residual', value(fit.meanResidualX, track.positionUnit)],
-        ['Mean Y residual', value(fit.meanResidualY, track.positionUnit)],
+        [t('Spatial MAE'), value(fit.mae, track.positionUnit)],
+        [t('Maximum deviation'), value(fit.maximumDeviation, track.positionUnit)],
+        [t('Mean X residual'), value(fit.meanResidualX, track.positionUnit)],
+        [t('Mean Y residual'), value(fit.meanResidualY, track.positionUnit)],
       ]} />
     </section>
   )
 }
 
 function PotentialDeviations({ track }: { track: ReportTrack }) {
+  const { t } = useLanguage()
   if (track.potentialDeviations.length === 0) return null
   return (
     <section className="report-subsection">
-      <h3>Potential Deviations</h3>
+      <h3>{t('Potential Deviations')}</h3>
       <p className="report-caution">
-        Potential deviations detected statistically. They are not automatically classified as measurement errors.
+        {t('Potential deviations detected statistically. They are not automatically classified as measurement errors.')}
       </p>
       <div className="report-table-scroll">
         <table className="report-table">
-          <thead><tr><th>Time</th><th>|Residual|</th><th>Residual X</th><th>Residual Y</th></tr></thead>
+          <thead><tr><th>{t('Time')}</th><th>{t('|Residual|')}</th><th>{t('Residual X')}</th><th>{t('Residual Y')}</th></tr></thead>
           <tbody>{track.potentialDeviations.map((deviation) => (
             <tr key={deviation.sampleId}>
               <td>{formatTimestamp(deviation.time)}</td>
@@ -255,18 +261,19 @@ function PotentialDeviations({ track }: { track: ReportTrack }) {
 }
 
 function ReportGraphs({ track }: { track: ReportTrack }) {
+  const { language, t } = useLanguage()
   const graphs = track.graphs.flatMap((graph) => {
-    const svg = createReportGraphSvg(graph, track)
+    const svg = createReportGraphSvg(graph, track, language)
     return svg === null ? [] : [{ graph, svg }]
   })
   if (graphs.length === 0) return null
   return (
     <section className="report-subsection report-graphs">
-      <h3>Graphs</h3>
+      <h3>{t('Graphs')}</h3>
       {graphs.map(({ graph, svg }) => (
         <figure key={graph.type}>
-          <figcaption>{graph.title}</figcaption>
-          <div aria-label={`${track.name} ${graph.title} graph`} dangerouslySetInnerHTML={{ __html: svg }} />
+          <figcaption>{t(graph.title)}</figcaption>
+          <div aria-label={t('{track} {title} graph', { track: track.name, title: t(graph.title) })} dangerouslySetInnerHTML={{ __html: svg }} />
         </figure>
       ))}
     </section>
@@ -274,15 +281,16 @@ function ReportGraphs({ track }: { track: ReportTrack }) {
 }
 
 function ObservationTable({ track }: { track: ReportTrack }) {
+  const { t } = useLanguage()
   if (!track.includeObservationTable) return null
   const withFit = track.modelFit !== null
   return (
     <section className="report-subsection report-observations">
-      <h3>Observations</h3>
-      <p>Position {track.positionUnit} · Velocity {track.velocityUnit} · Acceleration {track.accelerationUnit}</p>
+      <h3>{t('Observations')}</h3>
+      <p>{t('Position')} {track.positionUnit} {t('· Velocity')} {track.velocityUnit} {t('· Acceleration')} {track.accelerationUnit}</p>
       <div className="report-table-scroll">
         <table className="report-table">
-          <thead><tr><th>Time (s)</th><th>X</th><th>Y</th><th>vx</th><th>vy</th><th>Speed</th><th>ax</th><th>ay</th><th>|a|</th>{withFit && <><th>Pred. X</th><th>Pred. Y</th><th>Residual X</th><th>Residual Y</th><th>|Residual|</th></>}</tr></thead>
+          <thead><tr><th>{t('Time (s)')}</th><th>X</th><th>Y</th><th>vx</th><th>vy</th><th>{t('Speed')}</th><th>ax</th><th>ay</th><th>|a|</th>{withFit && <><th>{t('Pred. X')}</th><th>{t('Pred. Y')}</th><th>{t('Residual X')}</th><th>{t('Residual Y')}</th><th>{t('|Residual|')}</th></>}</tr></thead>
           <tbody>{track.observations.map((observation) => (
             <tr key={observation.sampleId}>
               <td>{value(observation.time)}</td><td>{value(observation.x)}</td><td>{value(observation.y)}</td><td>{value(observation.vx)}</td><td>{value(observation.vy)}</td><td>{value(observation.speed)}</td><td>{value(observation.ax)}</td><td>{value(observation.ay)}</td><td>{value(observation.accelerationMagnitude)}</td>
@@ -296,13 +304,14 @@ function ObservationTable({ track }: { track: ReportTrack }) {
 }
 
 function ReportDocument({ report }: { report: ExperimentReport }) {
+  const { t } = useLanguage()
   const course = [report.metadata.course, report.metadata.instructor]
     .filter((item) => item.trim() !== '').join(' · ')
   const calibration = report.calibration
   return (
-    <article className="report-document" aria-label="Experiment report">
+    <article className="report-document" aria-label={t('Experiment report')}>
       <header className="report-document__header">
-        <p className="report-document__brand">MotionLab · Experiment Report</p>
+        <p className="report-document__brand">{t('MotionLab · Experiment Report')}</p>
         <h1>{report.displayTitle}</h1>
         <div className="report-document__byline">
           {report.metadata.author.trim() !== '' && <span>{report.metadata.author}</span>}
@@ -312,39 +321,39 @@ function ReportDocument({ report }: { report: ExperimentReport }) {
       </header>
 
       {report.metadata.description.trim() !== '' && (
-        <section className="report-section"><h2>Description</h2><p className="report-prose">{report.metadata.description}</p></section>
+        <section className="report-section"><h2>{t('Description')}</h2><p className="report-prose">{report.metadata.description}</p></section>
       )}
 
       <section className="report-section">
-        <h2>Experiment Information</h2>
+        <h2>{t('Experiment Information')}</h2>
         <Facts rows={[
-          ['Video filename', report.video.filename || '—'],
-          ['Video duration', value(report.video.duration, 's')],
-          ['Video resolution', report.video.width === null || report.video.height === null ? '—' : `${report.video.width} × ${report.video.height} px`],
-          ['Calibration', calibration.calibrated ? 'Calibrated' : 'Not calibrated'],
-          ['Spatial unit', calibration.unit],
-          ['Coordinate origin', calibration.origin === null ? 'Native video coordinates' : `${value(calibration.origin.x, 'px')}, ${value(calibration.origin.y, 'px')} (${calibration.originSource === 'custom' ? 'custom' : 'reference A'})`],
-          ['X-axis orientation', calibration.xAxis === null ? 'Video right (+X), video down (+Y)' : `(${value(calibration.xAxis.x)}, ${value(calibration.xAxis.y)}) in video coordinates`],
-          ['Analysis time range', report.analysisTimeRange === null ? '—' : `${value(report.analysisTimeRange.start, 's')} to ${value(report.analysisTimeRange.end, 's')}`],
+          [t('Video filename'), report.video.filename || '—'],
+          [t('Video duration'), value(report.video.duration, 's')],
+          [t('Video resolution'), report.video.width === null || report.video.height === null ? '—' : `${report.video.width} × ${report.video.height} px`],
+          [t('Calibration'), calibration.calibrated ? t('Calibrated') : t('Not calibrated')],
+          [t('Spatial unit'), calibration.unit],
+          [t('Coordinate origin'), calibration.origin === null ? t('Native video coordinates') : `${value(calibration.origin.x, 'px')}, ${value(calibration.origin.y, 'px')} (${calibration.originSource === 'custom' ? t('custom') : t('reference A')})`],
+          [t('X-axis orientation'), calibration.xAxis === null ? t('Video right (+X), video down (+Y)') : `(${value(calibration.xAxis.x)}, ${value(calibration.xAxis.y)}) ${t('in video coordinates')}`],
+          [t('Analysis time range'), report.analysisTimeRange === null ? '—' : t('{start} to {end}', { start: value(report.analysisTimeRange.start, 's'), end: value(report.analysisTimeRange.end, 's') })],
         ]} />
       </section>
 
       <section className="report-section">
-        <h2>Tracks</h2>
+        <h2>{t('Tracks')}</h2>
         {report.tracks.length === 0 ? (
-          <p className="report-empty">No tracks are included. Select a track in Report configuration, or return to Analysis to create one.</p>
+          <p className="report-empty">{t('No tracks are included. Select a track in Report configuration, or return to Analysis to create one.')}</p>
         ) : report.tracks.map((track) => (
           <article className="report-track" key={track.id}>
             <header>
               <span className="track-color" style={{ backgroundColor: track.color }} />
               <div>
                 <h2>{track.name}</h2>
-                <p>{track.observationCount} observations · {track.markerCount} markers · first {value(track.firstObservationTime, 's')} · last {value(track.lastObservationTime, 's')} · span {value(track.trackedDuration, 's')}</p>
+                <p>{track.observationCount} {t(track.observationCount === 1 ? 'observation ·' : 'observations ·')} {track.markerCount} {t(track.markerCount === 1 ? 'marker · first' : 'markers · first')} {value(track.firstObservationTime, 's')} {t('· last')} {value(track.lastObservationTime, 's')} {t('· span')} {value(track.trackedDuration, 's')}</p>
               </div>
             </header>
             {track.analysisAvailable
               ? <MeasurementSummary track={track} />
-              : <p className="report-empty">{track.analysisUnavailableReason}</p>}
+              : <p className="report-empty">{t(track.analysisUnavailableReason ?? 'Scientific analysis is unavailable for this track.')}</p>}
             <ModelFitSummary track={track} />
             <PotentialDeviations track={track} />
             <ReportGraphs track={track} />
@@ -354,22 +363,22 @@ function ReportDocument({ report }: { report: ExperimentReport }) {
       </section>
 
       {report.metadata.notes.trim() !== '' && (
-        <section className="report-section"><h2>Discussion / Notes</h2><p className="report-prose">{report.metadata.notes}</p></section>
+        <section className="report-section"><h2>{t('Discussion / Notes')}</h2><p className="report-prose">{report.metadata.notes}</p></section>
       )}
 
       <section className="report-section report-provenance">
-        <h2>Analysis Information</h2>
+        <h2>{t('Analysis Information')}</h2>
         <Facts rows={[
-          ['MotionLab version', report.provenance.motionLabVersion],
-          ['Report schema version', String(report.provenance.reportSchemaVersion)],
-          ['Analysis source', report.provenance.analysisSource.type === 'raw' ? 'Raw observations' : `Smoothed (${report.provenance.analysisSource.windowSize}-sample window)`],
-          ['Calibration unit', report.provenance.calibrationUnit],
-          ['Calibration scale', value(report.provenance.calibrationScale, `${report.provenance.calibrationUnit}/px`)],
-          ['Analyzed tracks', String(report.provenance.analyzedTrackCount)],
-          ['Report generated', report.provenance.generatedAt],
-          ['Source video', report.provenance.sourceVideoFilename],
+          [t('MotionLab version'), report.provenance.motionLabVersion],
+          [t('Report schema version'), String(report.provenance.reportSchemaVersion)],
+          [t('Analysis source'), report.provenance.analysisSource.type === 'raw' ? t('Raw observations') : t('Smoothed ({count}-sample window)', { count: report.provenance.analysisSource.windowSize })],
+          [t('Calibration unit'), report.provenance.calibrationUnit],
+          [t('Calibration scale'), value(report.provenance.calibrationScale, `${report.provenance.calibrationUnit}/px`)],
+          [t('Analyzed tracks'), String(report.provenance.analyzedTrackCount)],
+          [t('Report generated'), report.provenance.generatedAt],
+          [t('Source video'), report.provenance.sourceVideoFilename],
         ]} />
-        <p className="report-provenance__note">Measurements were derived from video-based tracking and may be affected by calibration, perspective, frame rate, tracking accuracy, and manual annotation error.</p>
+        <p className="report-provenance__note">{t('Measurements were derived from video-based tracking and may be affected by calibration, perspective, frame rate, tracking accuracy, and manual annotation error.')}</p>
       </section>
     </article>
   )
@@ -383,14 +392,15 @@ export function ReportWorkspace({
   onExportHtml,
   onReportStateChange,
 }: ReportWorkspaceProps) {
+  const { t } = useLanguage()
   return (
     <section className="report-workspace">
       <header className="report-toolbar">
-        <div><span>Report workspace</span><strong>{report.displayTitle}</strong></div>
+        <div><span>{t('Report workspace')}</span><strong>{report.displayTitle}</strong></div>
         <div className="report-toolbar__actions">
-          <button className="button button--secondary" onClick={onBack} type="button">Back to analysis</button>
-          <button className="button button--secondary" onClick={() => window.print()} type="button">Print / Save PDF</button>
-          <button className="button button--primary" onClick={onExportHtml} type="button">Export Report · HTML</button>
+          <button className="button button--secondary" onClick={onBack} type="button">{t('Back to analysis')}</button>
+          <button className="button button--secondary" onClick={() => window.print()} type="button">{t('Print / Save PDF')}</button>
+          <button className="button button--primary" onClick={onExportHtml} type="button">{t('Export Report · HTML')}</button>
         </div>
       </header>
       <div className="report-layout">

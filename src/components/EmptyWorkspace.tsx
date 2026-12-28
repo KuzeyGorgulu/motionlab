@@ -1,3 +1,6 @@
+import { InlineMessage } from '../i18n/InlineMessage'
+import { useLanguage } from '../i18n/LanguageProvider'
+import { diagnostic } from '../i18n/translate'
 import { useState, type DragEvent } from 'react'
 
 import { FilmIcon, ShieldIcon } from './Icons'
@@ -21,6 +24,7 @@ export function EmptyWorkspace({
   sampleLoading,
   onTrySample,
 }: EmptyWorkspaceProps) {
+  const { t } = useLanguage()
   const [isDragging, setIsDragging] = useState(false)
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -35,7 +39,7 @@ export function EmptyWorkspace({
   return (
     <main className="empty-shell">
       <section
-        aria-label="Video import area"
+        aria-label={t('Video import area')}
         className={`empty-workspace${isDragging ? ' empty-workspace--dragging' : ''}`}
         onDragEnter={(event) => {
           event.preventDefault()
@@ -55,14 +59,13 @@ export function EmptyWorkspace({
           <div className="empty-workspace__icon">
             <FilmIcon height="30" width="30" />
           </div>
-          <p className="eyebrow">New analysis</p>
-          <h1>Load a video to open the workspace</h1>
+          <p className="eyebrow">{t('New analysis')}</p>
+          <h1>{t('Load a video to open the workspace')}</h1>
           <p className="empty-workspace__description">
-            Inspect motion with timestamp-based playback and an analysis-ready overlay.
-            Your file is decoded by this browser and never uploaded.
+            {t('Inspect motion with timestamp-based playback and an analysis-ready overlay. Your file is decoded by this browser and never uploaded.')}
           </p>
           <p className="mobile-recommendation">
-            MotionLab works best on a tablet, laptop, or desktop with room for the video and inspector.
+            {t('MotionLab works best on a tablet, laptop, or desktop with room for the video and inspector.')}
           </p>
           <div className="empty-workspace__actions">
             <VideoImportButton onSelect={onSelectVideo} />
@@ -73,29 +76,25 @@ export function EmptyWorkspace({
               onClick={onTrySample}
               type="button"
             >
-              {sampleLoading ? 'Loading sample…' : 'Try sample'}
+              {sampleLoading ? t('Loading sample…') : t('Try sample')}
             </button>
-            <span>or drop a video here</span>
+            <span>{t('or drop a video here')}</span>
           </div>
           {(importError !== null || projectError !== null) && (
             <p className="inline-error" role="alert">
-              {projectError ?? importError}
+              {diagnostic(t, projectError ?? importError ?? '')}
             </p>
           )}
           <div className="privacy-note">
             <ShieldIcon />
             <span>
-              <strong>Local by design.</strong> No upload, account, or API key.
+              <strong>{t('Local by design.')}</strong> {t('No upload, account, or API key.')}
             </span>
           </div>
           <div className="empty-workspace__production-signature">
-            <span>A</span>
-            <img
-              className="empty-workspace__production-logo"
-              src="/qzeybei-logo.png"
-              alt="Qzeybei"
-            />
-            <span>production</span>
+            <InlineMessage source="A {element} production">
+              <img className="empty-workspace__production-logo" alt="Qzeybei" src="/qzeybei-logo.png" />
+            </InlineMessage>
           </div>
         </div>
       </section>

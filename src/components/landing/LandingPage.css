@@ -44,6 +44,14 @@ body.landing-mode {
   margin-left: auto;
 }
 
+.landing-analytics {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  color: var(--text-soft);
+}
+
 .landing-header {
   min-height: 70px;
   display: flex;
@@ -558,7 +566,20 @@ body.landing-mode {
   }
 
   .landing-header {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-block: 10px;
     min-height: 62px;
+  }
+
+  .landing-nav {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .landing-page h1,
+  .landing-page h2 {
+    overflow-wrap: anywhere;
   }
 
   .landing-nav > a:not(.landing-nav__cta) {

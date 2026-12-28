@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { VideoImportButton } from '../video/VideoImportButton'
 
 interface VideoRelinkWarningProps {
@@ -11,11 +12,12 @@ export function VideoRelinkWarning({
   onAccept,
   onSelectVideo,
 }: VideoRelinkWarningProps) {
+  const { t } = useLanguage()
   return (
     <section className="project-relink-warning" role="alert">
       <div>
-        <strong>This video may not match the saved project.</strong>
-        <p>Tracking and annotation positions may not align correctly.</p>
+        <strong>{t('This video may not match the saved project.')}</strong>
+        <p>{t('Tracking and annotation positions may not align correctly.')}</p>
         <ul>
           {differences.map((difference) => <li key={difference}>{difference}</li>)}
         </ul>
@@ -27,7 +29,7 @@ export function VideoRelinkWarning({
           onSelect={onSelectVideo}
         />
         <button className="button button--danger" onClick={onAccept} type="button">
-          Use this video anyway
+          {t('Use this video anyway')}
         </button>
       </div>
     </section>

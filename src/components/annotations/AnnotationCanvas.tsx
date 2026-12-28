@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 
 import { renderAnnotationLayer } from '../../annotations/render'
@@ -91,6 +92,7 @@ export function AnnotationCanvas({
   onPointerUp,
   onPointerCancel,
 }: AnnotationCanvasProps) {
+  const { t } = useLanguage()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const displayScale = contentRect.width / nativeSize.width
 
@@ -101,7 +103,7 @@ export function AnnotationCanvas({
     }
 
     context.clearRect(0, 0, context.canvas.width, context.canvas.height)
-    renderCalibrationLayer(context, calibration, calibrationDraft, displayScale)
+    renderCalibrationLayer(context, calibration, calibrationDraft, displayScale, t('Origin'))
     renderTrackLayer(context, tracks, {
       activeTrackId,
       currentFrame: createFrameReference(currentTime),
@@ -124,6 +126,7 @@ export function AnnotationCanvas({
       clear: false,
     })
   }, [
+    t,
     activeTool,
     assistedColor,
     assistedSeedPosition,
@@ -158,7 +161,7 @@ export function AnnotationCanvas({
 
   return (
     <canvas
-      aria-label={`Video measurement canvas. Active tool: ${interactionMode}`}
+      aria-label={t('Video measurement canvas. Active tool: {tool}', { tool: t(interactionMode) })}
       className={`video-stage__overlay annotation-canvas annotation-canvas--${interactionMode}`}
       data-coordinate-space="native-video-pixels"
       height={nativeSize.height}
@@ -195,7 +198,7 @@ export function AnnotationCanvas({
       tabIndex={0}
       width={nativeSize.width}
     >
-      Your browser does not support the annotation canvas.
+      {t('Your browser does not support the annotation canvas.')}
     </canvas>
   )
 }

@@ -1,3 +1,5 @@
+import type { Language } from '../i18n/language'
+import { translator } from '../i18n/translate'
 import { createChartLayout, markerRadiusForSampleCount } from '../analysis/chart'
 import { formatAnalysisNumber } from '../analysis/format'
 import type { MarkerShape, VisualizationGroup } from '../analysis/types'
@@ -66,7 +68,9 @@ export function createGraphSvg(
   group: VisualizationGroup,
   trackName: string,
   trackColor: string,
+  language: Language = 'en',
 ): GraphSvgResult {
+  const t = translator(language)
   const allSeries = [
     ...group.measuredSeries,
     ...group.series,
@@ -76,7 +80,7 @@ export function createGraphSvg(
   if (layout === null) {
     return {
       ok: false,
-      message: `The current ${group.label.toLowerCase()} graph has no available values to export.`,
+      message: 'The current graph has no available values to export.',
     }
   }
   const horizontalGrid = Array.from({ length: GRID_STEPS + 1 }, (_, index) => {
@@ -118,8 +122,8 @@ export function createGraphSvg(
       : [`<line data-role="zero-baseline" x1="${layout.plot.left}" x2="${layout.plot.right}" y1="${zeroY}" y2="${zeroY}" stroke="#718087" stroke-width="1.5"/>`]),
     `<line x1="${layout.plot.left}" x2="${layout.plot.right}" y1="${layout.plot.bottom}" y2="${layout.plot.bottom}" stroke="#9aa7ae"/>`,
     `<line x1="${layout.plot.left}" x2="${layout.plot.left}" y1="${layout.plot.top}" y2="${layout.plot.bottom}" stroke="#9aa7ae"/>`,
-    `<text x="${WIDTH / 2}" y="${CHART_HEIGHT - 10}" text-anchor="middle" fill="#c4cdd2" font-size="14">Time (s)</text>`,
-    `<text transform="translate(20 ${(layout.plot.top + layout.plot.bottom) / 2}) rotate(-90)" text-anchor="middle" fill="#c4cdd2" font-size="14">${escapeXml(`${group.axisLabel} (${group.unit})`)}</text>`,
+    `<text x="${WIDTH / 2}" y="${CHART_HEIGHT - 10}" text-anchor="middle" fill="#c4cdd2" font-size="14">${escapeXml(t('Time (s)'))}</text>`,
+    `<text transform="translate(20 ${(layout.plot.top + layout.plot.bottom) / 2}) rotate(-90)" text-anchor="middle" fill="#c4cdd2" font-size="14">${escapeXml(`${t(group.axisLabel)} (${group.unit})`)}</text>`,
     ...group.measuredSeries.flatMap((series, index) => {
       const color = colorForSeries(index, trackColor)
       return (layout.series[index]?.points ?? []).map((point) =>
@@ -148,7 +152,7 @@ export function createGraphSvg(
   const seriesLegend = group.series.map((series, index) => {
     const x = 76 + index * 145
     const color = colorForSeries(index, trackColor)
-    return `<circle cx="${x}" cy="52" r="5" fill="${escapeXml(color)}"/><text x="${x + 11}" y="56" fill="#aeb9bf" font-size="12">${escapeXml(series.label)}</text>`
+    return `<circle cx="${x}" cy="52" r="5" fill="${escapeXml(color)}"/><text x="${x + 11}" y="56" fill="#aeb9bf" font-size="12">${escapeXml(t(series.label))}</text>`
   }).join('')
   const layerLabels = [
     ...(group.kind === 'motion' && group.analysisSource === 'smoothed' ? ['Measured', 'Smoothed'] : []),
@@ -159,16 +163,16 @@ export function createGraphSvg(
       : []),
   ]
   const layerLegend = layerLabels.map((label, index) => {
-    const x = 520 + index * 125
+    const x = 540 + index * 195
     const sample = label === 'Measured'
       ? `<circle cx="${x}" cy="52" r="5" fill="none" stroke="#8d9aa1"/>`
       : label === 'Potential outlier'
         ? `<circle cx="${x}" cy="52" r="7" fill="none" stroke="${DIAGNOSTIC_COLOR}" stroke-width="2" stroke-dasharray="3 3"/>`
       : `<line x1="${x - 5}" x2="${x + 7}" y1="52" y2="52" stroke="#8d9aa1" stroke-width="2"${label === 'Model fit' ? ' stroke-dasharray="5 4"' : ''}/>`
-    return `${sample}<text x="${x + 14}" y="56" fill="#aeb9bf" font-size="12">${label}</text>`
+    return `${sample}<text x="${x + 14}" y="56" fill="#aeb9bf" font-size="12">${escapeXml(t(label))}</text>`
   }).join('')
   return {
     ok: true,
-    svg: `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${escapeXml(`${trackName} ${group.label} graph`)}"><rect width="${WIDTH}" height="${HEIGHT}" fill="#0c1114"/><text x="76" y="30" fill="#e2e9ec" font-size="20" font-family="system-ui, sans-serif">${escapeXml(`${trackName} — ${group.label}`)}</text>${seriesLegend}${layerLegend}<g transform="translate(0 ${TITLE_HEIGHT})" font-family="system-ui, sans-serif">${chart}</g></svg>\n`,
+    svg: `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-label="${escapeXml(t('{track} {title} graph', { track: trackName, title: t(group.label) }))}"><rect width="${WIDTH}" height="${HEIGHT}" fill="#0c1114"/><text x="76" y="30" fill="#e2e9ec" font-size="20" font-family="system-ui, sans-serif">${escapeXml(`${trackName} — ${t(group.label)}`)}</text>${seriesLegend}${layerLegend}<g transform="translate(0 ${TITLE_HEIGHT})" font-family="system-ui, sans-serif">${chart}</g></svg>\n`,
   }
 }

@@ -1,3 +1,5 @@
+import { useLanguage } from '../../i18n/LanguageProvider'
+import { diagnostic } from '../../i18n/translate'
 import {
   lazy,
   Suspense,
@@ -113,6 +115,7 @@ export function VideoWorkspace({
   onSelectVideo,
   onRemoveVideo,
 }: VideoWorkspaceProps) {
+  const { language, t } = useLanguage()
   const restoredProject = useRef(initialProject).current
   const videoRef = useRef<HTMLVideoElement>(null)
   const controller = useVideoController(videoRef)
@@ -170,6 +173,7 @@ export function VideoWorkspace({
   const [operationMessage, setOperationMessage] = useState<{
     kind: 'error' | 'status'
     text: string
+    values?: { count: number; format: 'CSV' | 'JSON' }
   } | null>(null)
   const restoredMediaTimeApplied = useRef(false)
   const controlsEnabled = controller.metadata !== null && controller.mediaError === null
@@ -320,8 +324,9 @@ export function VideoWorkspace({
           initialProject.video,
           source,
           controller.metadata,
+          t,
         ),
-    [controller.metadata, initialProject, source],
+    [controller.metadata, initialProject, source, t],
   )
   const hasProjectData =
     annotations.annotations.length > 0 ||
@@ -422,7 +427,8 @@ export function VideoWorkspace({
       )
       setOperationMessage({
         kind: 'status',
-        text: `Exported ${result.rowCount} track sample${result.rowCount === 1 ? '' : 's'} to CSV.`,
+        text: result.rowCount === 1 ? 'Exported {count} track sample to {format}.' : 'Exported {count} track samples to {format}.',
+        values: { count: result.rowCount, format: 'CSV' },
       })
     } catch {
       reportOperationError('CSV export could not be generated. Existing work is safe; try again.')
@@ -453,7 +459,8 @@ export function VideoWorkspace({
       )
       setOperationMessage({
         kind: 'status',
-        text: `Exported ${result.rowCount} track sample${result.rowCount === 1 ? '' : 's'} to JSON.`,
+        text: result.rowCount === 1 ? 'Exported {count} track sample to {format}.' : 'Exported {count} track samples to {format}.',
+        values: { count: result.rowCount, format: 'JSON' },
       })
     } catch {
       reportOperationError('JSON data export could not be generated. Existing work is safe; try again.')
@@ -469,6 +476,7 @@ export function VideoWorkspace({
       visualizationGroup,
       tracking.activeTrack.name,
       tracking.activeTrack.color,
+      language,
     )
     if (!result.ok) {
       reportOperationError(result.message)
@@ -494,6 +502,7 @@ export function VideoWorkspace({
     analysisPanel.mode,
     analysisPanel.residualMode,
     analysisPanel.view,
+    language,
     reportOperationError,
     source.name,
     tracking.activeTrack,
@@ -502,7 +511,7 @@ export function VideoWorkspace({
 
   const handleExportReport = useCallback(() => {
     const generatedAt = new Date().toISOString()
-    const result = createExperimentReportHtml(buildCurrentReport(generatedAt))
+    const result = createExperimentReportHtml(buildCurrentReport(generatedAt), language)
     if (!result.ok) {
       reportOperationError(result.message)
       return
@@ -518,7 +527,7 @@ export function VideoWorkspace({
     } catch {
       reportOperationError('The report HTML could not be generated. Existing work is safe; try again.')
     }
-  }, [buildCurrentReport, reportOperationError, source.name])
+  }, [buildCurrentReport, language, reportOperationError, source.name])
 
   const handleSeekSample = useCallback((time: number) => {
     assisted.stopForExternalInteraction('Stopped because the video was manually sought.')
@@ -789,17 +798,17 @@ export function VideoWorkspace({
         <div className="source-identity">
           <span className="source-identity__icon"><FilmIcon /></span>
           <div>
-            <span className="source-identity__label">Local source</span>
+            <span className="source-identity__label">{t('Local source')}</span>
             <strong title={source.name}>{source.name}</strong>
           </div>
         </div>
-        <div className="workspace-view-switcher" aria-label="Workspace view" role="group">
+        <div className="workspace-view-switcher" aria-label={t('Workspace view')} role="group">
           <button
             aria-pressed={workspaceView === 'analysis'}
             onClick={() => setWorkspaceView('analysis')}
             type="button"
           >
-            Analysis
+            {t('Analysis')}
           </button>
           <button
             aria-pressed={workspaceView === 'report'}
@@ -812,7 +821,7 @@ export function VideoWorkspace({
             }}
             type="button"
           >
-            Report
+            {t('Report')}
           </button>
         </div>
         <div className="workspace-bar__actions">
@@ -825,7 +834,9 @@ export function VideoWorkspace({
                 ? 'status'
                 : 'alert'}
             >
-              {projectError ?? importError ?? operationMessage?.text}
+              {projectError || importError || !operationMessage?.values
+                ? diagnostic(t, projectError ?? importError ?? operationMessage?.text ?? '')
+                : t(operationMessage.text, operationMessage.values)}
             </span>
           )}
           <WorkspaceFileActions
@@ -844,7 +855,7 @@ export function VideoWorkspace({
             type="button"
           >
             <TrashIcon />
-            Remove
+            {t('Remove')}
           </button>
         </div>
       </header>
@@ -1022,6 +1033,7 @@ export function VideoWorkspace({
             activeTrack={tracking.activeTrack}
             assistedAverageProcessingMs={assisted.averageProcessingMs}
             assistedSession={assisted.session}
+            durationAvailable={controller.metadata?.duration != null}
             advanceAfterMark={tracking.advanceAfterMark}
             calibration={calibration.calibration}
             canRedo={tracking.canRedo && assisted.session.status === 'idle'}
@@ -1089,7 +1101,7 @@ export function VideoWorkspace({
         <Suspense fallback={(
           <div className="workspace-loading" role="status">
             <span className="status-spinner" aria-hidden="true" />
-            Preparing report workspace…
+            {t('Preparing report workspace…')}
           </div>
         )}>
           <ReportWorkspace
